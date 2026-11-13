@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
-import { ArrowLeft, BookOpen, Send, CheckCircle, ExternalLink, Download, FileUp, AlertCircle, Award, RefreshCw, X } from 'lucide-react'
+import { ArrowLeft, BookOpen, Send, CheckCircle, ExternalLink, Download, FileUp, Award, RefreshCw, X, Link2 } from 'lucide-react'
 
 export default function StudentAssignmentsPage() {
   const [assignments, setAssignments] = useState<any[]>([])
@@ -210,8 +210,7 @@ export default function StudentAssignmentsPage() {
     }
     return url
   }
-
-  return (
+return (
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         <div className="flex items-center justify-between">
@@ -241,7 +240,10 @@ export default function StudentAssignmentsPage() {
                 const finalUrl = getFileUrl(item.file_url)
                 const viewingUrl = getViewingUrl(item.file_url)
                 const fileName = item.file_url ? (item.file_url.split('/').pop()?.split('?')[0] || '') : ''
-                
+                const formattedQuizLink = item.quiz_link
+                  ? (item.quiz_link.startsWith('http') ? item.quiz_link : `https://${item.quiz_link}`)
+                  : ''
+
                 const subFileUrls = item.submission?.file_url 
                   ? item.submission.file_url.split(',').map((u: string) => getFileUrl(u.trim())).filter(Boolean) 
                   : []
@@ -259,7 +261,24 @@ export default function StudentAssignmentsPage() {
                           </span>
                         </div>
                         <p className="text-sm text-gray-600">{item.description || 'Không có mô tả chi tiết.'}</p>
-                        
+
+                        {item.quiz_link && (
+                          <div className="pt-1">
+                            <a
+                              href={formattedQuizLink}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center space-x-2 px-3.5 py-2 bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-lg text-xs font-semibold transition shadow-sm border border-purple-200 cursor-pointer break-all"
+                            >
+                              <Link2 className="h-4 w-4 flex-shrink-0" />
+                              <span>
+                                Link bài tập trắc nghiệm: <span className="underline">{formattedQuizLink}</span>
+                              </span>
+                              <ExternalLink className="h-3.5 w-3.5 flex-shrink-0" />
+                            </a>
+                          </div>
+                        )}
+
                         {item.file_url && (
                           <div className="pt-1 flex flex-wrap gap-2">
                             <a

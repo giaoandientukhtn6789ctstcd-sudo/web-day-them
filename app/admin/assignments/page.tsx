@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
-import { ArrowLeft, Plus, BookOpen, Calendar, FileUp, Trash2, ExternalLink } from 'lucide-react'
+import { ArrowLeft, Plus, BookOpen, Calendar, Trash2, ExternalLink, Link2 } from 'lucide-react'
 
 export default function AdminAssignmentsPage() {
   const [assignments, setAssignments] = useState<any[]>([])
@@ -14,6 +14,7 @@ export default function AdminAssignmentsPage() {
   // Form states
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
+  const [quizLink, setQuizLink] = useState('')
   const [selectedClass, setSelectedClass] = useState('')
   const [dueDate, setDueDate] = useState('')
   const [file, setFile] = useState<File | null>(null)
@@ -130,10 +131,16 @@ export default function AdminAssignmentsPage() {
       }
     }
 
+    let normalizedQuizLink = quizLink.trim()
+    if (normalizedQuizLink && !/^https?:\/\//i.test(normalizedQuizLink)) {
+      normalizedQuizLink = `https://${normalizedQuizLink}`
+    }
+
     const { error } = await supabase.from('assignments').insert([
       {
         title: title.trim(),
         description: description.trim(),
+        quiz_link: normalizedQuizLink || null,
         class_name: selectedClass || 'Tất cả các lớp',
         due_date: dueDate || null,
         file_url: fileUrl || (file ? file.name : null),
@@ -147,6 +154,7 @@ export default function AdminAssignmentsPage() {
     } else {
       setTitle('')
       setDescription('')
+      setQuizLink('')
       setSelectedClass('')
       setDueDate('')
       setFile(null)
@@ -179,8 +187,7 @@ export default function AdminAssignmentsPage() {
     }
     return url
   }
-
-  return (
+return (
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         <div className="flex items-center justify-between">
@@ -215,6 +222,9 @@ export default function AdminAssignmentsPage() {
               {assignments.map((item) => {
                 const viewingUrl = item.file_url ? getViewingUrl(item.file_url) : '#'
                 const fileName = item.file_url ? (item.file_url.split('/').pop()?.split('?')[0] || '') : ''
+                const formattedQuizLink = item.quiz_link
+                  ? (item.quiz_link.startsWith('http') ? item.quiz_link : `https://${item.quiz_link}`)
+                  : ''
 
                 return (
                   <div key={item.id} className="p-6 flex justify-between items-start hover:bg-gray-50 transition">
@@ -226,18 +236,32 @@ export default function AdminAssignmentsPage() {
                         </span>
                       </div>
                       <p className="text-sm text-gray-600">{item.description || 'Không có mô tả chi tiết.'}</p>
-                      
-                      {item.file_url && (
-                        <div className="pt-1 flex flex-wrap gap-2">
-                          <a
-                            href={viewingUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg text-xs font-semibold transition shadow-sm border border-blue-100 cursor-pointer"
-                          >
-                            <ExternalLink className="h-4 w-4" />
-                            <span>Xem trực tiếp đề: {fileName}</span>
-                          </a>
+
+                      {(item.quiz_link || item.file_url) && (
+                        <div className="pt-1.5 flex flex-wrap gap-2">
+                          {item.quiz_link && (
+                            <a
+                              href={formattedQuizLink}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-lg text-xs font-semibold transition shadow-sm border border-purple-100 cursor-pointer"
+                            >
+                              <Link2 className="h-4 w-4" />
+                              <span>Link bài tập trắc nghiệm</span>
+                            </a>
+                          )}
+
+                          {item.file_url && (
+                            <a
+                              href={viewingUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg text-xs font-semibold transition shadow-sm border border-blue-100 cursor-pointer"
+                            >
+                              <ExternalLink className="h-4 w-4" />
+                              <span>Xem trực tiếp đề: {fileName}</span>
+                            </a>
+                          )}
                         </div>
                       )}
 
@@ -267,7 +291,7 @@ export default function AdminAssignmentsPage() {
       {/* Modal Tạo bài tập */}
       {isModalOpen && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
             <h2 className="text-xl font-bold text-gray-900">Tạo bài tập mới kèm tài liệu</h2>
             
             <form onSubmit={handleCreateAssignment} className="space-y-4">
@@ -306,6 +330,17 @@ export default function AdminAssignmentsPage() {
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Nhập yêu cầu bài tập cho học sinh..."
                   rows={3}
+                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none text-sm text-gray-800"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Link bài tập trắc nghiệm</label>
+                <input
+                  type="text"
+                  value={quizLink}
+                  onChange={(e) => setQuizLink(e.target.value)}
+                  placeholder="Dán link đề trắc nghiệm (VD: https://web-thi-trac-nghiem...)"
                   className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none text-sm text-gray-800"
                 />
               </div>
