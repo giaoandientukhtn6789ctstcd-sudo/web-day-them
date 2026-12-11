@@ -2,21 +2,43 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { createClient } from '@/utils/supabase/client'
-import { LogIn, UserCheck, Lock } from 'lucide-react'
+import Link from 'next/link'
+import { LogIn, GraduationCap, Shield, ArrowLeft, Eye, EyeOff, Lock, User } from 'lucide-react'
+import { apiFetch, ApiError } from '@/utils/apiClient'
+
+interface LoginResponse {
+  user: {
+    id: string
+    student_code: string
+    full_name: string
+    role: 'student' | 'assistant' | 'admin'
+    isMainAdmin: boolean
+  }
+  redirectTo: string
+}
 
 export default function LoginPage() {
+  const [loginMode, setLoginMode] = useState<'student' | 'staff'>('student')
   const [studentCode, setStudentCode] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [studentFieldUnlocked, setStudentFieldUnlocked] = useState(false)
   const [loading, setLoading] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
-  
+
   const router = useRouter()
-  const supabase = createClient()
+
+  const handleModeSwitch = (mode: 'student' | 'staff') => {
+    setLoginMode(mode)
+    setStudentCode('')
+    setPassword('')
+    setErrorMsg('')
+    setStudentFieldUnlocked(false)
+  }
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!studentCode.trim() || !password.trim()) {
+    if (!studentCode.trim() || !password) {
       setErrorMsg('Vui lòng nhập đầy đủ mã định danh và mật khẩu!')
       return
     }
@@ -24,122 +46,192 @@ export default function LoginPage() {
     setLoading(true)
     setErrorMsg('')
 
-    // 1. Kiểm tra tài khoản ADMIN chính trước tiên
-    if (studentCode.trim().toUpperCase() === 'ADMIN') {
-      setLoading(false)
-      if (password === 'luuvanglien0410') {
-        const adminUser = {
-          id: 'ADMIN',
-          student_code: 'ADMIN',
-          full_name: 'Quản trị viên hệ thống',
-          role: 'admin'
-        }
-        localStorage.setItem('currentUser', JSON.stringify(adminUser))
-        router.push('/admin')
-        return
-      } else {
-        setErrorMsg('Mật khẩu tài khoản ADMIN chính không chính xác!')
-        return
+    try {
+      const res = await apiFetch<LoginResponse>('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({
+          studentCode: studentCode.trim(),
+          password,
+        }),
+      })
+
+      // Dọn dữ liệu cũ (nếu từng lưu bản cũ có chứa password trong localStorage)
+      try {
+        localStorage.removeItem('currentUser')
+      } catch {
+        // Bỏ qua
       }
-    }
 
-    // 2. Truy vấn kiểm tra các tài khoản khác (Trợ giảng, học sinh, admin phụ) từ Supabase
-    const { data, error } = await supabase
-      .from('users')
-      .select('*')
-      .eq('student_code', studentCode.trim())
-      .limit(1)
-
-    setLoading(false)
-
-    if (error) {
-      setErrorMsg('Lỗi kết nối cơ sở dữ liệu: ' + error.message)
-      return
-    }
-
-    if (!data || data.length === 0) {
-      setErrorMsg('Mã định danh không tồn tại trên hệ thống!')
-      return
-    }
-
-    const user = data[0]
-
-    // Kiểm tra mật khẩu
-    const dbPassword = user.password || '123456'
-    if (password !== dbPassword) {
-      setErrorMsg('Mật khẩu không chính xác!')
-      return
-    }
-
-    // Lưu thông tin người dùng vào localStorage
-    localStorage.setItem('currentUser', JSON.stringify(user))
-
-    // Phân quyền chuyển hướng thông minh
-    if (user.role === 'admin' || user.student_code?.toUpperCase().startsWith('ADMIN') || user.student_code?.toUpperCase().startsWith('TA')) {
-      router.push('/admin') // Chuyển đến trang quản trị của giáo viên/trợ giảng
-    } else {
-      router.push('/dashboard') // Chuyển đến trang học tập của học sinh
+      router.replace(res.redirectTo || '/dashboard')
+      router.refresh()
+    } catch (err) {
+      setErrorMsg(err instanceof ApiError ? err.message : 'Đăng nhập thất bại. Vui lòng thử lại!')
+    } finally {
+      setLoading(false)
     }
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 space-y-6 border border-gray-100">
-        <div className="text-center space-y-2">
-          <div className="inline-flex p-3 bg-indigo-50 text-indigo-600 rounded-2xl">
-            <UserCheck className="h-8 w-8" />
-          </div>
-          <h1 className="text-2xl font-bold text-gray-900">Hệ thống Quản lý Học tập</h1>
-          <p className="text-sm text-gray-500">Đăng nhập dành cho Admin, Trợ giảng và Học sinh</p>
+    <div className="min-h-screen flex items-center justify-center p-4">
+      <div className="max-w-md w-full space-y-4">
+        <div className="flex justify-between items-center">
+          <Link
+            href="/"
+            className="btn-3d btn-3d-white px-3.5 py-2 text-xs"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            <span>Trang chủ</span>
+          </Link>
+          <span className="text-xs font-extrabold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-1 rounded-full">
+            THĂNG TIẾN EDU
+          </span>
         </div>
 
-        {errorMsg && (
-          <div className="p-3 bg-red-50 border border-red-100 text-red-600 rounded-lg text-sm text-center">
-            {errorMsg}
-          </div>
-        )}
-
-        <form onSubmit={handleLogin} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Mã định danh / Mã học sinh
-            </label>
-            <input
-              type="text"
-              value={studentCode}
-              onChange={(e) => setStudentCode(e.target.value)}
-              placeholder="Nhập mã (Ví dụ: ADMIN hoặc HS001)..."
-              required
-              className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none text-gray-800 text-sm transition"
-            />
+        <div className="study-card border-indigo-200 p-6 sm:p-7 space-y-5">
+          {/* Tiêu đề */}
+          <div className="text-center space-y-1.5">
+            <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-600 border-b-4 border-indigo-200">
+              {loginMode === 'student' ? (
+                <GraduationCap className="h-8 w-8" />
+              ) : (
+                <Shield className="h-8 w-8" />
+              )}
+            </div>
+            <h1 className="text-2xl font-black text-slate-900">Chào mừng bạn trở lại!</h1>
+            <p className="text-xs sm:text-sm text-slate-500 font-semibold">
+              {loginMode === 'student'
+                ? 'Đăng nhập bằng Mã học sinh để làm bài & xem điểm danh'
+                : 'Khu vực dành cho Giáo viên, Trợ giảng và Quản trị viên'}
+            </p>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Mật khẩu
-            </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Nhập mật khẩu của bạn..."
-              required
-              className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none text-gray-800 text-sm transition"
-            />
+          {/* Chuyển đổi vai trò rõ ràng + chống trình duyệt autofill nhầm Admin vào form học sinh */}
+          <div className="grid grid-cols-2 gap-2 p-1.5 bg-slate-100 rounded-2xl">
+            <button
+              type="button"
+              onClick={() => handleModeSwitch('student')}
+              className={`py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5 ${
+                loginMode === 'student'
+                  ? 'bg-white text-indigo-700 shadow-sm border border-indigo-100'
+                  : 'text-slate-500 hover:text-slate-700'
+              }`}
+            >
+              <GraduationCap className="h-4 w-4" />
+              <span>Học sinh</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleModeSwitch('staff')}
+              className={`py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5 ${
+                loginMode === 'staff'
+                  ? 'bg-white text-rose-600 shadow-sm border border-rose-100'
+                  : 'text-slate-500 hover:text-slate-700'
+              }`}
+            >
+              <Shield className="h-4 w-4" />
+              <span>Giáo viên / Admin</span>
+            </button>
           </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-xl shadow-lg shadow-indigo-100 transition flex items-center justify-center space-x-2"
-          >
-            <LogIn className="h-5 w-5" />
-            <span>{loading ? 'Đang xác thực...' : 'Đăng nhập ngay'}</span>
-          </button>
-        </form>
+          {errorMsg && (
+            <div className="p-3 bg-rose-50 border-2 border-rose-200 text-rose-700 rounded-2xl text-xs sm:text-sm font-bold text-center">
+              {errorMsg}
+            </div>
+          )}
 
-        <div className="text-center text-xs text-gray-400 pt-2 border-t border-gray-100">
-          Admin chính: <span className="font-semibold text-gray-600">ID: ADMIN / Mật khẩu đã cấu hình</span>
+          {/* Form chống autofill nhầm giữa tài khoản Admin và Học sinh */}
+          <form onSubmit={handleLogin} autoComplete="off" className="space-y-4">
+            {/* Trường mồi ẩn giúp chặn trình duyệt tự điền thông tin Admin vào ô học sinh */}
+            {loginMode === 'student' && (
+              <div className="sr-only" aria-hidden="true">
+                <input type="text" name="fake_username" tabIndex={-1} autoComplete="username" />
+                <input type="password" name="fake_password" tabIndex={-1} autoComplete="current-password" />
+              </div>
+            )}
+
+            <div>
+              <label
+                htmlFor={`code-${loginMode}`}
+                className="block text-xs sm:text-sm font-extrabold text-slate-700 mb-1.5"
+              >
+                {loginMode === 'student' ? 'Mã học sinh' : 'Mã Giáo viên / Admin / Trợ giảng'}
+              </label>
+              <div className="relative">
+                <User className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  id={`code-${loginMode}`}
+                  name={loginMode === 'student' ? 'tt_student_lookup_id' : 'tt_staff_login_id'}
+                  type="text"
+                  value={studentCode}
+                  onChange={(e) => setStudentCode(e.target.value)}
+                  readOnly={loginMode === 'student' && !studentFieldUnlocked}
+                  onFocus={() => {
+                    if (loginMode === 'student') setStudentFieldUnlocked(true)
+                  }}
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  placeholder={
+                    loginMode === 'student'
+                      ? 'Nhập mã học sinh (VD: HS001)...'
+                      : 'Nhập mã quản trị (VD: ADMIN hoặc TA01)...'
+                  }
+                  required
+                  className="w-full pl-10 pr-4 py-3 border-2 border-slate-200 rounded-2xl focus:border-indigo-500 focus:outline-none text-slate-800 text-sm font-bold bg-slate-50/50 focus:bg-white transition"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor={`pass-${loginMode}`}
+                className="block text-xs sm:text-sm font-extrabold text-slate-700 mb-1.5"
+              >
+                Mật khẩu
+              </label>
+              <div className="relative">
+                <Lock className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  id={`pass-${loginMode}`}
+                  name={loginMode === 'student' ? 'tt_student_pin_code' : 'tt_staff_secret_key'}
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  readOnly={loginMode === 'student' && !studentFieldUnlocked}
+                  onFocus={() => {
+                    if (loginMode === 'student') setStudentFieldUnlocked(true)
+                  }}
+                  autoComplete={loginMode === 'student' ? 'new-password' : 'off'}
+                  placeholder="Nhập mật khẩu của bạn..."
+                  required
+                  className="w-full pl-10 pr-11 py-3 border-2 border-slate-200 rounded-2xl focus:border-indigo-500 focus:outline-none text-slate-800 text-sm font-bold bg-slate-50/50 focus:bg-white transition"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
+                  title={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className={`btn-3d w-full py-3.5 text-sm sm:text-base ${
+                loginMode === 'student' ? 'btn-3d-primary' : 'btn-3d-rose'
+              }`}
+            >
+              <LogIn className="h-5 w-5" />
+              <span>{loading ? 'Đang xác thực an toàn...' : 'Đăng nhập ngay'}</span>
+            </button>
+          </form>
+
+          <p className="text-center text-[11px] text-slate-400 font-bold pt-2 border-t border-slate-100">
+            Xác thực bảo mật trên máy chủ • Quên mật khẩu hãy nhắn Giáo viên đặt lại
+          </p>
         </div>
       </div>
     </div>

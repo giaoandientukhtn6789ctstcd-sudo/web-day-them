@@ -1,124 +1,164 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { createClient } from '@/utils/supabase/client'
+import { useCallback, useEffect, useState } from 'react'
+import Link from 'next/link'
 import { ArrowLeft, Calendar, Clock, BookOpen } from 'lucide-react'
+import { apiFetch, ApiError } from '@/utils/apiClient'
+import { TableSkeleton } from '@/components/ui/Skeleton'
+import { ErrorRetry } from '@/components/ui/ErrorRetry'
+
+interface ClassScheduleItem {
+  id: string
+  class_name: string
+  subject: string | null
+  grade: string | null
+  schedule: string | null
+}
+
+const DAYS_OF_WEEK = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ Nhật']
+
+/**
+ * Sửa lỗi tách chuỗi TKB: tách theo dấu ':' ĐẦU TIÊN để giữ trọn vẹn HH:mm (vd: "17:30")
+ */
+function parseScheduleString(schedule: string | null): Record<string, string> {
+  const map: Record<string, string> = {}
+  if (!schedule) return map
+
+  const parts = schedule.split('|')
+  for (const rawPart of parts) {
+    const part = rawPart.trim()
+    const firstColon = part.indexOf(':')
+    if (firstColon > 0) {
+      const day = part.slice(0, firstColon).trim()
+      const timeVal = part.slice(firstColon + 1).trim()
+      if (day && timeVal) {
+        map[day] = timeVal
+      }
+    }
+  }
+  return map
+}
 
 export default function AdminSchedulePage() {
-  const [classes, setClasses] = useState<any[]>([])
+  const [classes, setClasses] = useState<ClassScheduleItem[]>([])
   const [loading, setLoading] = useState(true)
+  const [errorMsg, setErrorMsg] = useState('')
 
-  const router = useRouter()
-  const supabase = createClient()
+  const [todayName, setTodayName] = useState('')
+
+  useEffect(() => {
+    const map = ['Chủ Nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7']
+    setTodayName(map[new Date().getDay()])
+  }, [])
+
+  const fetchClassesSchedule = useCallback(async () => {
+    setLoading(true)
+    setErrorMsg('')
+    try {
+      // Dùng API đọc công khai có Vercel CDN Cache (s-maxage=120, SWR=600)
+      const res = await apiFetch<{ classes: ClassScheduleItem[] }>('/api/public/classes')
+      setClasses(res.classes || [])
+    } catch (err) {
+      setErrorMsg(err instanceof ApiError ? err.message : 'Lỗi tải thời khóa biểu.')
+    } finally {
+      setLoading(false)
+    }
+  }, [])
 
   useEffect(() => {
     fetchClassesSchedule()
-  }, [])
-
-  const fetchClassesSchedule = async () => {
-    setLoading(true)
-    const { data } = await supabase.from('classes').select('*').order('class_name')
-    if (data) {
-      setClasses(data)
-    }
-    setLoading(false)
-  }
-
-  // Danh sách các thứ trong tuần để hiển thị bảng TKB
-  const daysOfWeek = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ Nhật']
+  }, [fetchClassesSchedule])
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
-        {/* Header điều hướng */}
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-          <div className="flex items-center space-x-3">
-            <button
-              onClick={() => router.push('/admin')}
-              className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 bg-gray-100 px-4 py-2 rounded-lg transition text-sm font-semibold cursor-pointer"
-            >
+    <div className="min-h-screen p-4 sm:p-6">
+      <div className="max-w-7xl mx-auto space-y-5">
+        <div className="study-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link href="/admin" className="btn-3d btn-3d-white px-4 py-2 text-xs sm:text-sm">
               <ArrowLeft className="h-4 w-4" />
               <span>Quay lại Quản trị</span>
-            </button>
-            <button
-              onClick={() => router.push('/admin/attendance')}
-              className="flex items-center space-x-2 text-white bg-green-600 hover:bg-green-700 px-4 py-2 rounded-lg transition text-sm font-semibold shadow-sm cursor-pointer"
+            </Link>
+            <Link
+              href="/admin/attendance"
+              className="btn-3d btn-3d-emerald px-4 py-2 text-xs sm:text-sm"
             >
               <Calendar className="h-4 w-4" />
               <span>Điểm danh lớp học</span>
-            </button>
+            </Link>
           </div>
-          <h1 className="text-xl font-bold text-gray-900 flex items-center space-x-2">
+          <h1 className="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2">
             <Calendar className="h-6 w-6 text-indigo-600" />
-            <span>Thời Khóa Biểu 1 Tuần Của Trung Tâm</span>
+            <span>Thời Khóa Biểu Tuần</span>
           </h1>
         </div>
 
-        {/* Bảng Thời khóa biểu chi tiết */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-          <div className="p-6 border-b border-gray-100 flex items-center space-x-2 text-gray-800 font-bold">
-            <BookOpen className="h-5 w-5 text-indigo-600" />
-            <span>Bảng tổng hợp Lớp & Thời gian bắt đầu theo thứ</span>
+        <div className="study-card overflow-hidden">
+          <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-slate-800 font-black">
+              <BookOpen className="h-5 w-5 text-indigo-600" />
+              <span>Tổng hợp Lớp &amp; Giờ bắt đầu theo thứ</span>
+            </div>
+            <span className="text-xs font-extrabold text-sky-700 bg-sky-50 border border-sky-200 px-3 py-1 rounded-full">
+              Hôm nay: {todayName}
+            </span>
           </div>
 
-          {loading ? (
-            <div className="p-12 text-center text-gray-500">Đang tải thời khóa biểu...</div>
+          {errorMsg ? (
+            <div className="p-5">
+              <ErrorRetry message={errorMsg} onRetry={fetchClassesSchedule} />
+            </div>
+          ) : loading ? (
+            <TableSkeleton rows={5} cols={6} />
           ) : classes.length === 0 ? (
-            <div className="p-12 text-center text-gray-500">Chưa có lớp học nào được tạo.</div>
+            <div className="p-10 text-center text-slate-500 font-bold">
+              Chưa có lớp học nào được tạo.
+            </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-gray-50 text-xs font-bold text-gray-600 uppercase border-b">
-                    <th className="p-4 px-6 min-w-[180px]">Lớp học / Môn</th>
-                    {daysOfWeek.map((day) => (
-                      <th key={day} className="p-4 text-center min-w-[130px] border-l border-gray-100">
+                  <tr className="bg-slate-50 text-xs font-extrabold text-slate-600 uppercase border-b border-slate-100">
+                    <th className="p-3.5 px-5 min-w-[180px]">Lớp học / Môn</th>
+                    {DAYS_OF_WEEK.map((day) => (
+                      <th
+                        key={day}
+                        className={`p-3.5 text-center min-w-[120px] border-l border-slate-100 ${
+                          day === todayName ? 'bg-sky-100/80 text-sky-800' : ''
+                        }`}
+                      >
                         {day}
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100 text-sm">
+                <tbody className="divide-y divide-slate-100 text-sm">
                   {classes.map((cls) => {
-                    // Phân tích lịch học chi tiết của lớp từ chuỗi schedule hoặc schedule_details
-                    let scheduleMap: Record<string, string> = {}
-                    try {
-                      if (cls.schedule_details) {
-                        scheduleMap = cls.schedule_details
-                      } else if (cls.schedule) {
-                        // Tự động phân tích từ chuỗi (Ví dụ: "Thứ 2: 17:30 | Thứ 4: 19:00")
-                        const parts = cls.schedule.split('|')
-                        parts.forEach((p: string) => {
-                          const [d, t] = p.split(':')
-                          if (d && t) {
-                            scheduleMap[d.trim()] = t.trim()
-                          }
-                        })
-                      }
-                    } catch (e) {
-                      // Bỏ qua nếu lỗi định dạng
-                    }
-
+                    const scheduleMap = parseScheduleString(cls.schedule)
                     return (
-                      <tr key={cls.id} className="hover:bg-gray-50/50 transition">
-                        <td className="p-4 px-6">
-                          <div className="font-bold text-gray-900">{cls.class_name}</div>
-                          <div className="text-xs text-indigo-600 font-semibold mt-0.5">
+                      <tr key={cls.id} className="hover:bg-slate-50/50 transition">
+                        <td className="p-3.5 px-5">
+                          <div className="font-black text-slate-900">{cls.class_name}</div>
+                          <div className="text-xs text-indigo-600 font-extrabold mt-0.5">
                             {cls.subject} ({cls.grade})
                           </div>
                         </td>
-                        {daysOfWeek.map((day) => {
-                          const timeVal = scheduleMap[day] || (cls.schedule?.includes(day) ? 'Có lịch' : '')
+                        {DAYS_OF_WEEK.map((day) => {
+                          const timeVal =
+                            scheduleMap[day] || (cls.schedule?.includes(day) ? 'Có lịch' : '')
                           return (
-                            <td key={day} className="p-4 text-center border-l border-gray-100">
+                            <td
+                              key={day}
+                              className={`p-3.5 text-center border-l border-slate-100 ${
+                                day === todayName ? 'bg-sky-50/50' : ''
+                              }`}
+                            >
                               {timeVal ? (
-                                <span className="inline-flex items-center space-x-1 px-3 py-1 bg-indigo-50 text-indigo-700 rounded-lg text-xs font-bold shadow-xs">
+                                <span className="inline-flex items-center gap-1 px-3 py-1 bg-indigo-50 border border-indigo-200 text-indigo-700 rounded-xl text-xs font-black">
                                   <Clock className="h-3 w-3" />
                                   <span>{timeVal}</span>
                                 </span>
                               ) : (
-                                <span className="text-xs text-gray-300">- Nghỉ -</span>
+                                <span className="text-xs text-slate-300 font-bold">—</span>
                               )}
                             </td>
                           )

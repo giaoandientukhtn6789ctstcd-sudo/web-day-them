@@ -1,108 +1,127 @@
-'use client'
-
-import { useRouter } from 'next/navigation'
-import { Phone, BookOpen, Award, Sparkles, GraduationCap, CheckCircle2 } from 'lucide-react'
+import Link from 'next/link'
+import { Phone, Award, Sparkles, GraduationCap, CheckCircle2, ArrowRight, BookOpen } from 'lucide-react'
 
 export default function HomePage() {
-  const router = useRouter()
-
   return (
-    <div className="min-h-screen bg-gradient-to-b from-amber-50 via-yellow-50 to-white flex flex-col justify-between">
-      {/* Header trên cùng */}
-      <header className="max-w-6xl mx-auto w-full p-6 flex justify-between items-center">
-        <div className="flex items-center space-x-2">
-          <div className="bg-red-500 p-2.5 rounded-2xl text-white shadow-md">
-            <GraduationCap className="h-6 w-6" />
+    <div className="min-h-screen flex flex-col justify-between">
+      {/* Header gọn gàng */}
+      <header className="max-w-5xl mx-auto w-full px-4 sm:px-6 py-4 flex justify-between items-center">
+        <div className="flex items-center gap-2.5">
+          <div className="bg-rose-500 border-b-4 border-rose-700 p-2 rounded-2xl text-white shadow-sm">
+            <GraduationCap className="h-5 w-5 sm:h-6 sm:w-6" />
           </div>
-          <span className="font-black text-xl text-red-600 tracking-wider">THĂNG TIẾN EDU</span>
+          <div>
+            <span className="font-black text-lg sm:text-xl text-rose-600 tracking-wide block leading-none">
+              THĂNG TIẾN EDU
+            </span>
+            <span className="text-[11px] font-bold text-slate-500">
+              Không gian học tập thông minh
+            </span>
+          </div>
         </div>
-        <div className="space-x-3">
-          <button
-            onClick={() => router.push('/login')}
-            className="px-5 py-2.5 text-sm font-bold text-red-600 bg-white hover:bg-red-50 border-2 border-red-200 rounded-2xl shadow-sm transition"
-          >
-            Đăng nhập hệ thống
-          </button>
-        </div>
+
+        <Link
+          href="/login"
+          className="btn-3d btn-3d-primary px-4 sm:px-5 py-2 text-xs sm:text-sm"
+        >
+          <span>Đăng nhập</span>
+          <ArrowRight className="h-4 w-4" />
+        </Link>
       </header>
 
-      {/* Nội dung chính giữa trang */}
-      <main className="max-w-4xl mx-auto px-6 py-8 text-center space-y-8">
-        {/* Huy hiệu dễ thương */}
-        <div className="inline-flex items-center space-x-2 px-5 py-2 bg-yellow-200 text-yellow-900 rounded-full text-sm font-extrabold shadow-inner animate-bounce">
-          <Sparkles className="h-5 w-5 text-red-500" />
-          <span>Uy tín - Tận tâm - Tiến bộ từng ngày</span>
+      {/* Nội dung chính gọn gàng hiển thị ngay above-the-fold */}
+      <main className="max-w-4xl mx-auto w-full px-4 sm:px-6 py-3 sm:py-5 text-center space-y-5">
+        {/* Huy hiệu nhỏ gọn */}
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-amber-100 border-2 border-amber-300 text-amber-900 rounded-full text-xs sm:text-sm font-extrabold">
+          <Sparkles className="h-4 w-4 text-rose-500" />
+          <span>Uy tín • Tận tâm • Tiến bộ từng ngày</span>
         </div>
 
-        {/* Tiêu đề chính giống hệt tờ rơi nhưng thiết kế sang trọng, hiện đại */}
-        <div className="space-y-3 bg-white p-8 rounded-3xl shadow-xl border-4 border-yellow-200 relative overflow-hidden">
-          <div className="absolute top-0 right-0 bg-red-500 text-white text-xs font-bold px-4 py-1.5 rounded-bl-2xl shadow-sm">
+        {/* Khung tiêu đề chính */}
+        <div className="study-card border-amber-200 p-5 sm:p-7 relative overflow-hidden space-y-3">
+          <div className="absolute top-0 right-0 bg-rose-500 text-white text-[11px] sm:text-xs font-extrabold px-3.5 py-1 rounded-bl-2xl">
             Tuyển sinh 2026
           </div>
 
-          <h1 className="text-3xl md:text-5xl font-black text-red-600 tracking-tight uppercase drop-shadow-sm">
+          <h1 className="text-2xl sm:text-4xl font-black text-rose-600 tracking-tight uppercase">
             LỚP HỌC THÊM THĂNG TIẾN
           </h1>
-          
-          <div className="inline-block px-6 py-2 bg-blue-600 text-white font-extrabold text-xl md:text-2xl rounded-2xl shadow-md uppercase tracking-wide">
-            Nhận dạy kèm Toán – KHTN – Anh
+
+          <div className="inline-flex items-center gap-2 px-5 py-2 bg-indigo-600 border-b-4 border-indigo-800 text-white font-black text-base sm:text-xl rounded-2xl uppercase tracking-wide">
+            <BookOpen className="h-5 w-5 shrink-0" />
+            <span>Nhận dạy kèm Toán – KHTN – Anh</span>
           </div>
 
-          <p className="text-xl md:text-2xl font-bold text-gray-800 pt-2">
-            📚 Từ lớp 6 đến lớp 9
-          </p>
-
-          <div className="pt-2 text-lg font-extrabold text-red-500 italic">
-            "Xây lại căn bản – Học chắc từ đầu"
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+            <span className="px-3.5 py-1 bg-sky-50 border border-sky-200 text-sky-800 rounded-xl font-extrabold text-sm sm:text-base">
+              Từ lớp 6 đến lớp 9
+            </span>
+            <span className="text-sm sm:text-base font-extrabold text-rose-500 italic">
+              &ldquo;Xây lại căn bản – Học chắc từ đầu&rdquo;
+            </span>
           </div>
         </div>
 
-        {/* Phần đặc biệt / Điểm nổi bật */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-left">
-          <div className="bg-white p-6 rounded-2xl shadow-md border-2 border-blue-100 flex items-start space-x-4 hover:border-blue-300 transition">
-            <div className="bg-blue-100 text-blue-600 p-3 rounded-xl shrink-0">
+        {/* Điểm nổi bật — 2 cột gọn */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-left">
+          <div className="study-card border-sky-200 p-4 sm:p-5 flex items-start gap-3.5 hover:-translate-y-0.5 transition">
+            <div className="bg-sky-100 text-sky-600 p-2.5 rounded-2xl shrink-0">
               <CheckCircle2 className="h-6 w-6" />
             </div>
             <div>
-              <h3 className="font-bold text-gray-900 text-base">Lớp Anh văn thiếu nhi</h3>
-              <p className="text-sm text-gray-600 mt-1">Chương trình tương tác vui nhộn, phát âm chuẩn và phản xạ tự nhiên.</p>
+              <h2 className="font-extrabold text-slate-900 text-sm sm:text-base">
+                Lớp Anh văn thiếu nhi
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 font-medium mt-0.5">
+                Chương trình tương tác vui nhộn, phát âm chuẩn và phản xạ tự nhiên.
+              </p>
             </div>
           </div>
 
-          <div className="bg-white p-6 rounded-2xl shadow-md border-2 border-red-100 flex items-start space-x-4 hover:border-red-300 transition">
-            <div className="bg-red-100 text-red-600 p-3 rounded-xl shrink-0">
+          <div className="study-card border-rose-200 p-4 sm:p-5 flex items-start gap-3.5 hover:-translate-y-0.5 transition">
+            <div className="bg-rose-100 text-rose-600 p-2.5 rounded-2xl shrink-0">
               <Award className="h-6 w-6" />
             </div>
             <div>
-              <h3 className="font-bold text-gray-900 text-base">Chuyên kèm học sinh mất căn bản</h3>
-              <p className="text-sm text-gray-600 mt-1">Lộ trình riêng biệt, kiên trì kèm cặp giúp học sinh lấy lại gốc nhanh chóng.</p>
+              <h2 className="font-extrabold text-slate-900 text-sm sm:text-base">
+                Chuyên kèm học sinh mất căn bản
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 font-medium mt-0.5">
+                Lộ trình riêng biệt, kiên trì kèm cặp giúp học sinh lấy lại gốc nhanh chóng.
+              </p>
             </div>
           </div>
         </div>
 
-        {/* Khung số điện thoại liên hệ cực kỳ nổi bật */}
-        <div className="bg-gradient-to-r from-red-500 to-pink-500 text-white p-6 rounded-3xl shadow-lg flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center space-x-3 text-left">
-            <div className="bg-white text-red-500 p-3.5 rounded-2xl shadow-inner">
-              <Phone className="h-7 w-7 animate-pulse" />
+        {/* Hotline & CTA nổi bật */}
+        <div className="bg-gradient-to-r from-rose-500 via-pink-500 to-orange-400 border-b-4 border-rose-700 text-white p-4 sm:p-5 rounded-3xl shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
+          <a
+            href="tel:0938274084"
+            className="flex items-center gap-3 text-left group"
+          >
+            <div className="bg-white text-rose-500 p-3 rounded-2xl shadow-sm group-hover:scale-105 transition">
+              <Phone className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-xs uppercase tracking-wider font-semibold opacity-90">Tư vấn & Ghi danh trực tiếp</p>
-              <p className="text-2xl md:text-3xl font-black">0938274084</p>
+              <p className="text-[11px] uppercase tracking-wider font-extrabold opacity-90">
+                Tư vấn &amp; Ghi danh trực tiếp
+              </p>
+              <p className="text-xl sm:text-2xl font-black tracking-wide">0938 274 084</p>
             </div>
-          </div>
-          <button
-            onClick={() => router.push('/dashboard')}
-            className="w-full md:w-auto px-8 py-3.5 bg-yellow-400 hover:bg-yellow-300 text-gray-900 rounded-2xl font-black text-base shadow-md transition transform hover:scale-105"
+          </a>
+
+          <Link
+            href="/dashboard"
+            className="btn-3d btn-3d-amber w-full sm:w-auto px-6 py-3 text-sm sm:text-base"
           >
-            Vào Không Gian Học Tập 🚀
-          </button>
+            <span>Vào Không Gian Học Tập</span>
+            <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="text-center py-6 text-xs text-gray-500 font-medium">
-        © 2026 Lớp Học Thêm Thăng Tiến. Hotline: 0938274084.
+      <footer className="text-center py-3.5 text-xs text-slate-500 font-bold">
+        © 2026 Lớp Học Thêm Thăng Tiến • Hotline: 0938 274 084
       </footer>
     </div>
   )

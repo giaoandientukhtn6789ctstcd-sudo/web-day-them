@@ -1,0 +1,24 @@
+name: Keep Supabase Alive
+
+on:
+  schedule:
+    # Chạy 3 ngày/lần lúc 03:00 UTC (~10:00 sáng giờ Việt Nam) để chống Supabase Free Auto-Pause sau 7 ngày
+    - cron: '0 3 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  ping-health:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping /api/health endpoint
+        env:
+          APP_HEALTH_URL: ${{ secrets.APP_HEALTH_URL }}
+        run: |
+          if [ -z "$APP_HEALTH_URL" ]; then
+            echo "::warning::Chưa cấu hình GitHub Repository Secret APP_HEALTH_URL (ví dụ: https://ten-web.vercel.app/api/health). Vui lòng thêm trong Settings -> Secrets and variables -> Actions."
+            exit 0
+          fi
+          echo "Pinging $APP_HEALTH_URL ..."
+          curl -fsS --max-time 25 --retry 2 "$APP_HEALTH_URL"
+          echo ""
+          echo "Keep-alive ping completed successfully."

@@ -1,73 +1,214 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Shield, Users, BookOpen, FileText, CheckSquare, Settings, Trophy, LogOut, Lock, Calendar, MessageSquare } from 'lucide-react'
+import Link from 'next/link'
+import {
+  Shield,
+  Users,
+  BookOpen,
+  FileText,
+  CheckSquare,
+  Settings,
+  Trophy,
+  LogOut,
+  Lock,
+  Calendar,
+  MessageSquare,
+  Clock,
+  ChevronRight,
+} from 'lucide-react'
+import { apiFetch, ApiError } from '@/utils/apiClient'
+import { StatCardSkeleton } from '@/components/ui/Skeleton'
+import { ErrorRetry } from '@/components/ui/ErrorRetry'
+
+interface AdminOverviewData {
+  user: {
+    id: string
+    student_code: string
+    full_name: string
+    role: 'admin' | 'assistant'
+    isMainAdmin: boolean
+  }
+  stats: {
+    totalStudents: number
+    totalClasses: number
+    totalAssignments: number
+    pendingSubmissions: number
+    todayAttendance: number
+    todayDate: string
+  }
+}
 
 export default function AdminDashboard() {
-  const [adminUser, setAdminUser] = useState<any>(null)
+  const [data, setData] = useState<AdminOverviewData | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [errorMsg, setErrorMsg] = useState('')
+  const [loggingOut, setLoggingOut] = useState(false)
   const router = useRouter()
 
-  useEffect(() => {
-    const storedUser = localStorage.getItem('currentUser')
-    if (!storedUser) {
-      router.push('/login')
-    } else {
-      const parsed = JSON.parse(storedUser)
-      if (parsed.role !== 'admin' && parsed.role !== 'assistant') {
-        router.push('/dashboard')
-      } else {
-        setAdminUser(parsed)
+  const loadOverview = useCallback(async () => {
+    setLoading(true)
+    setErrorMsg('')
+    try {
+      const res = await apiFetch<AdminOverviewData>('/api/admin/overview')
+      setData(res)
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        router.replace('/login')
+        return
       }
+      if (err instanceof ApiError && err.status === 403) {
+        router.replace('/dashboard')
+        return
+      }
+      setErrorMsg(err instanceof ApiError ? err.message : 'Không thể tải bảng điều khiển quản trị.')
+    } finally {
+      setLoading(false)
     }
   }, [router])
 
-  const handleLogout = () => {
-    localStorage.removeItem('currentUser')
-    router.push('/login')
+  useEffect(() => {
+    loadOverview()
+  }, [loadOverview])
+
+  const handleLogout = async () => {
+    setLoggingOut(true)
+    try {
+      await apiFetch('/api/auth/logout', { method: 'POST' })
+    } catch {
+      // Bỏ qua
+    } finally {
+      try {
+        localStorage.removeItem('currentUser')
+      } catch {
+        // Bỏ qua
+      }
+      router.replace('/login')
+      router.refresh()
+    }
   }
 
-  // Kiểm tra không phân biệt chữ hoa/thường cho ADMIN chính (hỗ trợ cả id và student_code)
-  const isMainAdmin = adminUser?.id?.toUpperCase() === 'ADMIN' || adminUser?.student_code?.toUpperCase() === 'ADMIN'
+  const adminUser = data?.user
+  const stats = data?.stats
+  const isMainAdmin = Boolean(adminUser?.isMainAdmin)
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
-        {/* Header */}
-        <div className="flex justify-between items-center bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-          <div className="flex items-center space-x-3">
-            <div className="h-12 w-12 bg-indigo-100 text-indigo-600 rounded-xl flex items-center justify-center font-bold">
+    <div className="min-h-screen p-4 sm:p-6">
+      <div className="max-w-7xl mx-auto space-y-5">
+        {/* Header hiển thị tức thì */}
+        <header className="study-card p-4 sm:p-5 flex flex-wrap justify-between items-center gap-3">
+          <div className="flex items-center gap-3">
+            <div className="h-12 w-12 bg-indigo-100 border-b-4 border-indigo-200 text-indigo-700 rounded-2xl flex items-center justify-center shrink-0">
               <Shield className="h-6 w-6" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-gray-900">{adminUser?.full_name || 'Quản trị viên'}</h1>
-              <p className="text-xs text-indigo-600 font-semibold">
-                QUYỀN HẠN: {adminUser?.role === 'admin' ? 'ADMIN / GIÁO VIÊN' : 'TRỢ GIẢNG (TA)'}
+              <h1 className="text-lg sm:text-xl font-black text-slate-900">
+                {adminUser?.full_name || 'Trung tâm Quản trị'}
+              </h1>
+              <p className="text-xs text-indigo-600 font-extrabold">
+                {adminUser
+                  ? isMainAdmin
+                    ? 'QUYỀN HẠN: ADMIN CHÍNH (TOÀN QUYỀN)'
+                    : adminUser.role === 'admin'
+                    ? 'QUYỀN HẠN: GIÁO VIÊN / ADMIN PHỤ'
+                    : 'QUYỀN HẠN: TRỢ GIẢNG (TA)'
+                  : 'Đang xác thực quyền hạn...'}
               </p>
             </div>
           </div>
+
           <button
+            type="button"
             onClick={handleLogout}
-            className="flex items-center space-x-1.5 px-4 py-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg text-sm font-semibold transition cursor-pointer"
+            disabled={loggingOut}
+            className="btn-3d btn-3d-rose px-4 py-2 text-xs sm:text-sm"
           >
             <LogOut className="h-4 w-4" />
-            <span>Đăng xuất</span>
+            <span>{loggingOut ? 'Đang thoát...' : 'Đăng xuất'}</span>
           </button>
-        </div>
+        </header>
 
-        {/* Banner */}
-        <div className="bg-gradient-to-r from-indigo-600 to-purple-600 p-8 rounded-2xl text-white shadow-md space-y-2">
-          <h2 className="text-2xl font-bold">Bảng điều khiển Quản trị hệ thống</h2>
-          <p className="text-sm text-indigo-100">
-            {isMainAdmin 
-              ? 'Quản lý toàn diện tài khoản, lớp học, điểm danh, bài tập và cấu hình năm học mới tại đây.' 
-              : 'Chào bạn! Bạn có quyền quản lý điểm danh, giao bài tập, chấm bài và dặn dò học sinh.'}
-          </p>
-        </div>
+        {/* 4 thẻ thống kê nhanh (Skeleton mượt mà / ErrorRetry) */}
+        {errorMsg ? (
+          <ErrorRetry message={errorMsg} onRetry={loadOverview} compact />
+        ) : loading ? (
+          <StatCardSkeleton count={4} />
+        ) : (
+          <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div className="study-card border-sky-200 p-4">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-extrabold text-slate-500 uppercase">Tổng học sinh</span>
+                <div className="h-8 w-8 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center">
+                  <Users className="h-4 w-4" />
+                </div>
+              </div>
+              <p className="text-2xl font-black text-sky-700 mt-1.5">{stats?.totalStudents ?? 0}</p>
+              <p className="text-[11px] font-bold text-slate-500 mt-0.5">
+                Đang theo học tại trung tâm
+              </p>
+            </div>
 
-        {/* Grid các chức năng quản trị */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          
+            <div className="study-card border-indigo-200 p-4">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-extrabold text-slate-500 uppercase">Lớp &amp; Bài tập</span>
+                <div className="h-8 w-8 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                  <BookOpen className="h-4 w-4" />
+                </div>
+              </div>
+              <p className="text-2xl font-black text-indigo-700 mt-1.5">
+                {stats?.totalClasses ?? 0}{' '}
+                <span className="text-xs text-slate-400 font-extrabold">
+                  lớp • {stats?.totalAssignments ?? 0} bài
+                </span>
+              </p>
+              <p className="text-[11px] font-bold text-slate-500 mt-0.5">
+                Đang hoạt động trên hệ thống
+              </p>
+            </div>
+
+            <Link
+              href="/admin/submissions"
+              className="study-card border-amber-200 hover:border-amber-400 p-4 transition"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-extrabold text-slate-500 uppercase">Bài chờ chấm</span>
+                <div className="h-8 w-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                  <Clock className="h-4 w-4" />
+                </div>
+              </div>
+              <p className="text-2xl font-black text-amber-600 mt-1.5">
+                {stats?.pendingSubmissions ?? 0}
+              </p>
+              <p className="text-[11px] font-bold text-amber-700 mt-0.5">
+                {stats?.pendingSubmissions ? 'Bấm để chấm bài ngay →' : 'Đã chấm hết bài nộp!'}
+              </p>
+            </Link>
+
+            <Link
+              href="/admin/attendance"
+              className="study-card border-emerald-200 hover:border-emerald-400 p-4 transition"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-extrabold text-slate-500 uppercase">
+                  Điểm danh hôm nay
+                </span>
+                <div className="h-8 w-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                  <CheckSquare className="h-4 w-4" />
+                </div>
+              </div>
+              <p className="text-2xl font-black text-emerald-700 mt-1.5">
+                {stats?.todayAttendance ?? 0}
+              </p>
+              <p className="text-[11px] font-bold text-slate-500 mt-0.5">
+                Lượt ghi nhận ({stats?.todayDate})
+              </p>
+            </Link>
+          </section>
+        )}
+
+        {/* Lưới chức năng quản trị gọn gàng */}
+        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {/* 1. Quản lý Lớp học & TKB */}
           <div
             onClick={() => {
@@ -77,44 +218,68 @@ export default function AdminDashboard() {
               }
               router.push('/admin/classes')
             }}
-            className={`bg-white p-6 rounded-2xl shadow-sm border transition cursor-pointer space-y-4 group ${
-              !isMainAdmin ? 'opacity-60 bg-gray-50 border-gray-200' : 'border-gray-100 hover:shadow-md'
+            className={`study-card p-5 transition cursor-pointer space-y-3 group ${
+              !isMainAdmin && !loading
+                ? 'opacity-65 bg-slate-50 border-slate-200'
+                : 'border-indigo-200 hover:border-indigo-400 hover:-translate-y-0.5'
             }`}
           >
             <div className="flex items-center justify-between">
-              <div className={`h-10 w-10 rounded-xl flex items-center justify-center transition ${!isMainAdmin ? 'bg-gray-200 text-gray-500' : 'bg-indigo-50 text-indigo-600 group-hover:scale-110'}`}>
-                {!isMainAdmin ? <Lock className="h-5 w-5" /> : <Calendar className="h-5 w-5" />}
+              <div
+                className={`h-11 w-11 rounded-2xl flex items-center justify-center transition ${
+                  !isMainAdmin && !loading
+                    ? 'bg-slate-200 text-slate-500'
+                    : 'bg-indigo-100 text-indigo-600 group-hover:scale-110'
+                }`}
+              >
+                {!isMainAdmin && !loading ? <Lock className="h-5 w-5" /> : <Calendar className="h-5 w-5" />}
               </div>
-              <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${!isMainAdmin ? 'bg-gray-200 text-gray-600' : 'text-indigo-600 bg-indigo-50'}`}>
-                {!isMainAdmin ? 'Đã khóa' : 'Lớp học'}
+              <span
+                className={`text-xs font-extrabold px-2.5 py-1 rounded-full ${
+                  !isMainAdmin && !loading
+                    ? 'bg-slate-200 text-slate-600'
+                    : 'text-indigo-700 bg-indigo-50'
+                }`}
+              >
+                {!isMainAdmin && !loading ? 'Admin chính' : 'Lớp học'}
               </span>
             </div>
             <div>
-              <h3 className="text-lg font-bold text-gray-900">Quản lý Lớp học & TKB</h3>
-              <p className="text-xs text-gray-500 mt-1">
-                {!isMainAdmin ? 'Đã khóa đối với trợ giảng và admin phụ.' : 'Tạo lớp theo khối/môn, cấu hình thời khóa biểu và thêm học sinh vào lớp.'}
+              <h3 className="text-base font-black text-slate-900 flex items-center justify-between">
+                <span>Quản lý Lớp học &amp; TKB</span>
+                <ChevronRight className="h-4 w-4 text-slate-400" />
+              </h3>
+              <p className="text-xs text-slate-500 font-semibold mt-1">
+                Tạo lớp theo khối/môn, cấu hình lịch học và thêm học sinh vào lớp.
               </p>
             </div>
           </div>
 
-          {/* 1.1 Xem Thời Khóa Biểu Tuần (Mới bổ sung) */}
-          <div
-            onClick={() => router.push('/admin/schedule')}
-            className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition cursor-pointer space-y-4 group"
+          {/* 2. Thời Khóa Biểu Tuần */}
+          <Link
+            href="/admin/schedule"
+            className="study-card border-teal-200 hover:border-teal-400 p-5 hover:-translate-y-0.5 transition space-y-3 group"
           >
             <div className="flex items-center justify-between">
-              <div className="h-10 w-10 bg-teal-50 text-teal-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition">
+              <div className="h-11 w-11 bg-teal-100 text-teal-600 rounded-2xl flex items-center justify-center group-hover:scale-110 transition">
                 <Calendar className="h-5 w-5" />
               </div>
-              <span className="text-xs font-bold text-teal-600 bg-teal-50 px-2.5 py-1 rounded-full">Lịch tuần</span>
+              <span className="text-xs font-extrabold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-full">
+                Lịch tuần
+              </span>
             </div>
             <div>
-              <h3 className="text-lg font-bold text-gray-900">Thời Khóa Biểu Tuần</h3>
-              <p className="text-xs text-gray-500 mt-1">Xem tổng hợp lịch học và thời gian bắt đầu của tất cả các lớp trong tuần.</p>
+              <h3 className="text-base font-black text-slate-900 flex items-center justify-between">
+                <span>Thời Khóa Biểu Tuần</span>
+                <ChevronRight className="h-4 w-4 text-slate-400" />
+              </h3>
+              <p className="text-xs text-slate-500 font-semibold mt-1">
+                Xem tổng hợp lịch học và giờ bắt đầu chính xác của tất cả các lớp.
+              </p>
             </div>
-          </div>
+          </Link>
 
-          {/* 2. Quản lý tài khoản */}
+          {/* 3. Quản lý Tài khoản */}
           <div
             onClick={() => {
               if (!isMainAdmin) {
@@ -123,112 +288,164 @@ export default function AdminDashboard() {
               }
               router.push('/admin/students')
             }}
-            className={`bg-white p-6 rounded-2xl shadow-sm border transition cursor-pointer space-y-4 group ${
-              !isMainAdmin ? 'opacity-60 bg-gray-50 border-gray-200' : 'border-gray-100 hover:shadow-md'
+            className={`study-card p-5 transition cursor-pointer space-y-3 group ${
+              !isMainAdmin && !loading
+                ? 'opacity-65 bg-slate-50 border-slate-200'
+                : 'border-sky-200 hover:border-sky-400 hover:-translate-y-0.5'
             }`}
           >
             <div className="flex items-center justify-between">
-              <div className={`h-10 w-10 rounded-xl flex items-center justify-center transition ${!isMainAdmin ? 'bg-gray-200 text-gray-500' : 'bg-blue-50 text-blue-600 group-hover:scale-110'}`}>
-                {!isMainAdmin ? <Lock className="h-5 w-5" /> : <Users className="h-5 w-5" />}
+              <div
+                className={`h-11 w-11 rounded-2xl flex items-center justify-center transition ${
+                  !isMainAdmin && !loading
+                    ? 'bg-slate-200 text-slate-500'
+                    : 'bg-sky-100 text-sky-600 group-hover:scale-110'
+                }`}
+              >
+                {!isMainAdmin && !loading ? <Lock className="h-5 w-5" /> : <Users className="h-5 w-5" />}
               </div>
-              <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${!isMainAdmin ? 'bg-gray-200 text-gray-600' : 'text-blue-600 bg-blue-50'}`}>
-                {!isMainAdmin ? 'Đã khóa' : 'Quản lý'}
+              <span
+                className={`text-xs font-extrabold px-2.5 py-1 rounded-full ${
+                  !isMainAdmin && !loading
+                    ? 'bg-slate-200 text-slate-600'
+                    : 'text-sky-700 bg-sky-50'
+                }`}
+              >
+                {!isMainAdmin && !loading ? 'Admin chính' : 'Tài khoản'}
               </span>
             </div>
             <div>
-              <h3 className="text-lg font-bold text-gray-900">Quản lý Tài khoản</h3>
-              <p className="text-xs text-gray-500 mt-1">
-                {!isMainAdmin ? 'Đã khóa đối với trợ giảng và admin phụ.' : 'Thêm, sửa, xóa tài khoản Học sinh, Trợ giảng, ADMIN và đổi mật khẩu.'}
+              <h3 className="text-base font-black text-slate-900 flex items-center justify-between">
+                <span>Quản lý Tài khoản</span>
+                <ChevronRight className="h-4 w-4 text-slate-400" />
+              </h3>
+              <p className="text-xs text-slate-500 font-semibold mt-1">
+                Thêm, xóa tài khoản Học sinh, Trợ giảng &amp; đặt lại mật khẩu băm an toàn.
               </p>
             </div>
           </div>
 
-          {/* Giao bài tập */}
-          <div
-            onClick={() => router.push('/admin/assignments')}
-            className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition cursor-pointer space-y-4 group"
+          {/* 4. Giao bài tập */}
+          <Link
+            href="/admin/assignments"
+            className="study-card border-purple-200 hover:border-purple-400 p-5 hover:-translate-y-0.5 transition space-y-3 group"
           >
             <div className="flex items-center justify-between">
-              <div className="h-10 w-10 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition">
+              <div className="h-11 w-11 bg-purple-100 text-purple-600 rounded-2xl flex items-center justify-center group-hover:scale-110 transition">
                 <BookOpen className="h-5 w-5" />
               </div>
-              <span className="text-xs font-bold text-purple-600 bg-purple-50 px-2.5 py-1 rounded-full">Bài tập</span>
+              <span className="text-xs font-extrabold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-full">
+                Bài tập
+              </span>
             </div>
             <div>
-              <h3 className="text-lg font-bold text-gray-900">Giao bài tập & Tệp đề</h3>
-              <p className="text-xs text-gray-500 mt-1">Tạo bài tập mới, đính kèm tệp tài liệu/ảnh đề bài cho học sinh.</p>
+              <h3 className="text-base font-black text-slate-900 flex items-center justify-between">
+                <span>Giao bài tập &amp; Tệp đề</span>
+                <ChevronRight className="h-4 w-4 text-slate-400" />
+              </h3>
+              <p className="text-xs text-slate-500 font-semibold mt-1">
+                Giao bài mới, gắn link trắc nghiệm &amp; nén ảnh đề sang WebP tự động.
+              </p>
             </div>
-          </div>
+          </Link>
 
-          {/* Quản lý bài nộp */}
-          <div
-            onClick={() => router.push('/admin/submissions')}
-            className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition cursor-pointer space-y-4 group"
+          {/* 5. Quản lý Bài nộp */}
+          <Link
+            href="/admin/submissions"
+            className="study-card border-emerald-200 hover:border-emerald-400 p-5 hover:-translate-y-0.5 transition space-y-3 group"
           >
             <div className="flex items-center justify-between">
-              <div className="h-10 w-10 bg-green-50 text-green-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition">
+              <div className="h-11 w-11 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center group-hover:scale-110 transition">
                 <FileText className="h-5 w-5" />
               </div>
-              <span className="text-xs font-bold text-green-600 bg-green-50 px-2.5 py-1 rounded-full">Bài làm</span>
+              <span className="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+                Chấm bài
+              </span>
             </div>
             <div>
-              <h3 className="text-lg font-bold text-gray-900">Quản lý Bài nộp</h3>
-              <p className="text-xs text-gray-500 mt-1">Xem trực tiếp, chấm điểm và tải tệp bài làm do học sinh gửi lên.</p>
+              <h3 className="text-base font-black text-slate-900 flex items-center justify-between">
+                <span>Quản lý &amp; Chấm Bài nộp</span>
+                <ChevronRight className="h-4 w-4 text-slate-400" />
+              </h3>
+              <p className="text-xs text-slate-500 font-semibold mt-1">
+                Xem xoay ảnh bài làm, đối chiếu đề gốc &amp; chấm đánh giá 1 chạm.
+              </p>
             </div>
-          </div>
+          </Link>
 
-          {/* Điểm danh */}
-          <div
-            onClick={() => router.push('/admin/attendance')}
-            className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition cursor-pointer space-y-4 group"
+          {/* 6. Điểm danh */}
+          <Link
+            href="/admin/attendance"
+            className="study-card border-amber-200 hover:border-amber-400 p-5 hover:-translate-y-0.5 transition space-y-3 group"
           >
             <div className="flex items-center justify-between">
-              <div className="h-10 w-10 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition">
+              <div className="h-11 w-11 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center group-hover:scale-110 transition">
                 <CheckSquare className="h-5 w-5" />
               </div>
-              <span className="text-xs font-bold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-full">Điểm danh</span>
+              <span className="text-xs font-extrabold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">
+                Điểm danh
+              </span>
             </div>
             <div>
-              <h3 className="text-lg font-bold text-gray-900">Điểm danh Lớp học</h3>
-              <p className="text-xs text-gray-500 mt-1">Điểm danh 1 chạm, tự động ghi nhận thời gian check-in của học sinh.</p>
+              <h3 className="text-base font-black text-slate-900 flex items-center justify-between">
+                <span>Điểm danh Lớp học</span>
+                <ChevronRight className="h-4 w-4 text-slate-400" />
+              </h3>
+              <p className="text-xs text-slate-500 font-semibold mt-1">
+                Điểm danh 1 chạm siêu nhanh, tự tính phút trễ &amp; gửi thông báo.
+              </p>
             </div>
-          </div>
+          </Link>
 
-          {/* Gửi Dặn dò Học sinh */}
-          <div
-            onClick={() => router.push('/admin/notifications')}
-            className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition cursor-pointer space-y-4 group"
+          {/* 7. Gửi Dặn dò */}
+          <Link
+            href="/admin/notifications"
+            className="study-card border-sky-200 hover:border-sky-400 p-5 hover:-translate-y-0.5 transition space-y-3 group"
           >
             <div className="flex items-center justify-between">
-              <div className="h-10 w-10 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition">
+              <div className="h-11 w-11 bg-sky-100 text-sky-600 rounded-2xl flex items-center justify-center group-hover:scale-110 transition">
                 <MessageSquare className="h-5 w-5" />
               </div>
-              <span className="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">Dặn dò</span>
+              <span className="text-xs font-extrabold text-sky-700 bg-sky-50 px-2.5 py-1 rounded-full">
+                Dặn dò
+              </span>
             </div>
             <div>
-              <h3 className="text-lg font-bold text-gray-900">Gửi Dặn dò Học sinh</h3>
-              <p className="text-xs text-gray-500 mt-1">Gửi tin nhắn, lời dặn dò hoặc nhắc nhở học tập đến cá nhân hoặc cả lớp.</p>
+              <h3 className="text-base font-black text-slate-900 flex items-center justify-between">
+                <span>Gửi Dặn dò Học sinh</span>
+                <ChevronRight className="h-4 w-4 text-slate-400" />
+              </h3>
+              <p className="text-xs text-slate-500 font-semibold mt-1">
+                Gửi tin nhắn, nhắc nhở bài tập đến từng học sinh hoặc cả lớp.
+              </p>
             </div>
-          </div>
+          </Link>
 
-          {/* Bảng xếp hạng */}
-          <div
-            onClick={() => router.push('/dashboard/leaderboard')}
-            className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition cursor-pointer space-y-4 group"
+          {/* 8. Bảng xếp hạng */}
+          <Link
+            href="/dashboard/leaderboard"
+            className="study-card border-orange-200 hover:border-orange-400 p-5 hover:-translate-y-0.5 transition space-y-3 group"
           >
             <div className="flex items-center justify-between">
-              <div className="h-10 w-10 bg-orange-50 text-orange-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition">
+              <div className="h-11 w-11 bg-orange-100 text-orange-600 rounded-2xl flex items-center justify-center group-hover:scale-110 transition">
                 <Trophy className="h-5 w-5" />
               </div>
-              <span className="text-xs font-bold text-orange-600 bg-orange-50 px-2.5 py-1 rounded-full">Xếp hạng</span>
+              <span className="text-xs font-extrabold text-orange-700 bg-orange-50 px-2.5 py-1 rounded-full">
+                Thi đua
+              </span>
             </div>
             <div>
-              <h3 className="text-lg font-bold text-gray-900">Xem Bảng Xếp Hạng</h3>
-              <p className="text-xs text-gray-500 mt-1">Xem danh sách top học sinh hoàn thành nhiều bài tập nhất lớp.</p>
+              <h3 className="text-base font-black text-slate-900 flex items-center justify-between">
+                <span>Xem Bảng Xếp Hạng</span>
+                <ChevronRight className="h-4 w-4 text-slate-400" />
+              </h3>
+              <p className="text-xs text-slate-500 font-semibold mt-1">
+                Xem danh sách top học sinh tích cực hoàn thành bài tập toàn lớp.
+              </p>
             </div>
-          </div>
+          </Link>
 
-          {/* 3. Cấu hình hệ thống */}
+          {/* 9. Cấu hình hệ thống */}
           <div
             onClick={() => {
               if (!isMainAdmin) {
@@ -237,26 +454,43 @@ export default function AdminDashboard() {
               }
               router.push('/admin/settings')
             }}
-            className={`bg-white p-6 rounded-2xl shadow-sm border transition cursor-pointer space-y-4 group ${
-              !isMainAdmin ? 'opacity-60 bg-gray-50 border-gray-200' : 'border-gray-100 hover:shadow-md'
+            className={`study-card p-5 transition cursor-pointer space-y-3 group ${
+              !isMainAdmin && !loading
+                ? 'opacity-65 bg-slate-50 border-slate-200'
+                : 'border-rose-200 hover:border-rose-400 hover:-translate-y-0.5'
             }`}
           >
             <div className="flex items-center justify-between">
-              <div className={`h-10 w-10 rounded-xl flex items-center justify-center transition ${!isMainAdmin ? 'bg-gray-200 text-gray-500' : 'bg-red-50 text-red-600 group-hover:scale-110'}`}>
-                {!isMainAdmin ? <Lock className="h-5 w-5" /> : <Settings className="h-5 w-5" />}
+              <div
+                className={`h-11 w-11 rounded-2xl flex items-center justify-center transition ${
+                  !isMainAdmin && !loading
+                    ? 'bg-slate-200 text-slate-500'
+                    : 'bg-rose-100 text-rose-600 group-hover:scale-110'
+                }`}
+              >
+                {!isMainAdmin && !loading ? <Lock className="h-5 w-5" /> : <Settings className="h-5 w-5" />}
               </div>
-              <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${!isMainAdmin ? 'bg-gray-200 text-gray-600' : 'text-red-600 bg-red-50'}`}>
-                {!isMainAdmin ? 'Đã khóa' : 'Cài đặt'}
+              <span
+                className={`text-xs font-extrabold px-2.5 py-1 rounded-full ${
+                  !isMainAdmin && !loading
+                    ? 'bg-slate-200 text-slate-600'
+                    : 'text-rose-700 bg-rose-50'
+                }`}
+              >
+                {!isMainAdmin && !loading ? 'Admin chính' : 'Cài đặt'}
               </span>
             </div>
             <div>
-              <h3 className="text-lg font-bold text-gray-900">Cấu hình & Năm học mới</h3>
-              <p className="text-xs text-gray-500 mt-1">
-                {!isMainAdmin ? 'Đã khóa đối với trợ giảng và admin phụ.' : 'Bật/tắt công khai bảng xếp hạng và làm sạch dữ liệu năm học mới.'}
+              <h3 className="text-base font-black text-slate-900 flex items-center justify-between">
+                <span>Cấu hình &amp; Năm học mới</span>
+                <ChevronRight className="h-4 w-4 text-slate-400" />
+              </h3>
+              <p className="text-xs text-slate-500 font-semibold mt-1">
+                Bật/tắt công khai bảng xếp hạng và làm sạch dữ liệu năm học mới.
               </p>
             </div>
           </div>
-        </div>
+        </section>
       </div>
     </div>
   )
