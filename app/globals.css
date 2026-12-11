@@ -120,3 +120,112 @@ body {
   background-size: 200% 100%;
   animation: shimmer 1.4s ease-in-out infinite;
 }
+
+/* Hiệu ứng chuyển động mượt cho Trang chủ (GPU-accelerated, 0 JS) */
+@keyframes float-gentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.animate-float-gentle {
+  animation: float-gentle 2.4s ease-in-out infinite;
+}
+
+@keyframes text-shimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.animate-text-shimmer {
+  background-size: 220% auto;
+  animation: text-shimmer 4s ease-in-out infinite;
+}
+
+@keyframes shine-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  35%, 100% {
+    transform: translateX(260%) skewX(-20deg);
+  }
+}
+
+.shine-overlay::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.35),
+    transparent
+  );
+  animation: shine-sweep 3.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes phone-ring {
+  0%, 70%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  75% {
+    transform: rotate(-14deg) scale(1.08);
+  }
+  80% {
+    transform: rotate(14deg) scale(1.08);
+  }
+  85% {
+    transform: rotate(-10deg) scale(1.05);
+  }
+  90% {
+    transform: rotate(10deg) scale(1.05);
+  }
+  95% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+.animate-phone-ring {
+  animation: phone-ring 2.6s ease-in-out infinite;
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 26s linear infinite;
+}
+
+.marquee-wrap:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-gentle,
+  .animate-text-shimmer,
+  .shine-overlay::after,
+  .animate-phone-ring,
+  .marquee-track {
+    animation: none;
+  }
+}
