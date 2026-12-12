@@ -552,6 +552,171 @@ html[data-theme="tet"] .btn-3d-white:hover:not(:disabled) {
   animation: tet-salvo-boom 1.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+/* ==========================================================================
+   HIỆU ỨNG CON LÂN CHIBI MÚA XUÂN (Thuần CSS GPU, mềm mại 60 FPS)
+   ========================================================================== */
+@keyframes tet-lion-dance-body {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg) scale(1, 1);
+  }
+  18% {
+    transform: translateY(-9px) rotate(-5deg) scale(0.98, 1.04);
+  }
+  35% {
+    transform: translateY(1px) rotate(2deg) scale(1.03, 0.96);
+  }
+  52% {
+    transform: translateY(-10px) rotate(5deg) scale(0.98, 1.04);
+  }
+  70% {
+    transform: translateY(1px) rotate(-2deg) scale(1.03, 0.96);
+  }
+  85% {
+    transform: translateY(-5px) rotate(2.5deg) scale(0.99, 1.02);
+  }
+}
+
+.tet-lion-dance-body {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: tet-lion-dance-body 1.95s ease-in-out infinite;
+}
+
+@keyframes tet-lion-shadow-pulse {
+  0%, 100% {
+    transform: scaleX(1);
+    opacity: 0.18;
+  }
+  18%, 52% {
+    transform: scaleX(0.76);
+    opacity: 0.1;
+  }
+  35%, 70% {
+    transform: scaleX(1.06);
+    opacity: 0.22;
+  }
+}
+
+.tet-lion-shadow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tet-lion-shadow-pulse 1.95s ease-in-out infinite;
+}
+
+@keyframes tet-lion-head-bob {
+  0%, 100% {
+    transform: rotate(-4deg) translateY(0px);
+  }
+  25% {
+    transform: rotate(6deg) translateY(-3px);
+  }
+  50% {
+    transform: rotate(-5deg) translateY(1px);
+  }
+  75% {
+    transform: rotate(5deg) translateY(-2px);
+  }
+}
+
+.tet-lion-head-bob {
+  transform-box: fill-box;
+  transform-origin: center 75%;
+  animation: tet-lion-head-bob 1.55s ease-in-out infinite;
+}
+
+@keyframes tet-lion-ear-wag {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(-12deg);
+  }
+  65% {
+    transform: rotate(10deg);
+  }
+}
+
+.tet-lion-ear-left {
+  transform-box: fill-box;
+  transform-origin: right bottom;
+  animation: tet-lion-ear-wag 0.95s ease-in-out infinite;
+}
+
+.tet-lion-ear-right {
+  transform-box: fill-box;
+  transform-origin: left bottom;
+  animation: tet-lion-ear-wag 0.95s ease-in-out 0.35s infinite;
+}
+
+@keyframes tet-lion-blink {
+  0%, 44%, 50%, 92%, 100% {
+    transform: scaleY(1);
+  }
+  47%, 95% {
+    transform: scaleY(0.12);
+  }
+}
+
+.tet-lion-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tet-lion-blink 3.8s ease-in-out infinite;
+}
+
+@keyframes tet-lion-tail-wag {
+  0%, 100% {
+    transform: rotate(-10deg);
+  }
+  50% {
+    transform: rotate(14deg);
+  }
+}
+
+.tet-lion-tail-wag {
+  transform-box: fill-box;
+  transform-origin: left bottom;
+  animation: tet-lion-tail-wag 0.72s ease-in-out infinite;
+}
+
+@keyframes tet-lion-paw-bounce {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(-10deg);
+  }
+}
+
+.tet-lion-paw-left {
+  transform-box: fill-box;
+  transform-origin: center top;
+  animation: tet-lion-paw-bounce 0.95s ease-in-out infinite;
+}
+
+.tet-lion-paw-right {
+  transform-box: fill-box;
+  transform-origin: center top;
+  animation: tet-lion-paw-bounce 0.95s ease-in-out 0.48s infinite;
+}
+
+@keyframes tet-lion-mouth-cheer {
+  0%, 100% {
+    transform: scaleY(1);
+  }
+  40% {
+    transform: scaleY(1.12);
+  }
+  70% {
+    transform: scaleY(0.92);
+  }
+}
+
+.tet-lion-mouth-cheer {
+  transform-box: fill-box;
+  transform-origin: center top;
+  animation: tet-lion-mouth-cheer 1.3s ease-in-out infinite;
+}
+
 /* Hiệu ứng cánh hoa mai, hoa đào & kim tuyến rơi thuần CSS GPU */
 @keyframes tet-petal-fall {
   0% {
@@ -697,6 +862,16 @@ html[data-theme="tet"] .btn-3d-white:hover:not(:disabled) {
   .tet-confetti-pop,
   .tet-firework-bloom,
   .tet-salvo-boom,
+  .tet-lion-dance-body,
+  .tet-lion-shadow,
+  .tet-lion-head-bob,
+  .tet-lion-ear-left,
+  .tet-lion-ear-right,
+  .tet-lion-blink,
+  .tet-lion-tail-wag,
+  .tet-lion-paw-left,
+  .tet-lion-paw-right,
+  .tet-lion-mouth-cheer,
   .tet-petal,
   .tet-petal-spin,
   .tet-sparkle-pulse,

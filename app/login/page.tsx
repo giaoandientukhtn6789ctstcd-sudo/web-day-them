@@ -16,6 +16,7 @@ import {
   TetLantern,
 } from '@/components/tet/TetArtwork'
 import { TetFireworkShow } from '@/components/tet/TetFireworkShow'
+import { TetCuteLion } from '@/components/tet/TetCuteLion'
 
 interface LoginResponse {
   user: {
@@ -156,19 +157,23 @@ export default function LoginPage() {
 
           {/* Tiêu đề */}
           <div className="text-center space-y-1.5 relative z-10">
-            <div
-              className={`inline-flex h-14 w-14 items-center justify-center rounded-2xl border-b-4 ${
-                isTet
-                  ? 'bg-gradient-to-br from-red-600 to-red-700 text-amber-200 border-amber-500 shadow-sm'
-                  : 'bg-indigo-100 text-indigo-600 border-indigo-200'
-              }`}
-            >
-              {loginMode === 'student' ? (
-                <GraduationCap className="h-8 w-8" />
-              ) : (
-                <Shield className="h-8 w-8" />
-              )}
-            </div>
+            {isTet ? (
+              <div className="flex justify-center -mb-1">
+                <TetCuteLion
+                  variant={loginMode === 'student' ? 'red' : 'gold'}
+                  animated={effectsEnabled}
+                  className="w-20 h-20"
+                />
+              </div>
+            ) : (
+              <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl border-b-4 bg-indigo-100 text-indigo-600 border-indigo-200">
+                {loginMode === 'student' ? (
+                  <GraduationCap className="h-8 w-8" />
+                ) : (
+                  <Shield className="h-8 w-8" />
+                )}
+              </div>
+            )}
             {isTet && (
               <p className="font-tet-script text-lg text-red-600 font-bold leading-none pt-0.5">
                 Chúc Mừng Năm Mới

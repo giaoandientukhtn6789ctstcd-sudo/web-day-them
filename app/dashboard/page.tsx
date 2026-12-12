@@ -27,6 +27,7 @@ import {
   TetLantern,
 } from '@/components/tet/TetArtwork'
 import { LuckyEnvelopeWidget } from '@/components/tet/LuckyEnvelopeWidget'
+import { TetCuteLion } from '@/components/tet/TetCuteLion'
 
 interface StudentOverviewData {
   user: {
@@ -216,35 +217,47 @@ export default function StudentDashboard() {
           )}
 
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
-            <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 text-xs font-extrabold bg-white/20 px-3 py-1 rounded-full">
-                {isTet ? (
-                  <>
-                    <MaiBlossomIcon className="h-3.5 w-3.5 shrink-0" />
-                    <span className="text-amber-100">{greeting}</span>
-                    <DaoBlossomIcon className="h-3.5 w-3.5 shrink-0" />
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-                    <span>Học chắc từ đầu • Tiến bộ mỗi ngày</span>
-                  </>
-                )}
+            <div className="flex items-center gap-3.5">
+              {isTet && (
+                <div className="hidden sm:flex shrink-0">
+                  <TetCuteLion
+                    variant="gold"
+                    animated={effectsEnabled}
+                    flip
+                    className="w-20 h-20"
+                  />
+                </div>
+              )}
+              <div className="space-y-1">
+                <div className="inline-flex items-center gap-1.5 text-xs font-extrabold bg-white/20 px-3 py-1 rounded-full">
+                  {isTet ? (
+                    <>
+                      <MaiBlossomIcon className="h-3.5 w-3.5 shrink-0" />
+                      <span className="text-amber-100">{greeting}</span>
+                      <DaoBlossomIcon className="h-3.5 w-3.5 shrink-0" />
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+                      <span>Học chắc từ đầu • Tiến bộ mỗi ngày</span>
+                    </>
+                  )}
+                </div>
+                <h2 className="text-xl sm:text-2xl font-black">
+                  {isTet
+                    ? 'Khai Bút Đầu Xuân — Chúc Bạn Học Thật Giỏi!'
+                    : 'Chào mừng bạn quay lại học tập!'}
+                </h2>
+                <p
+                  className={`text-xs sm:text-sm font-semibold ${
+                    isTet ? 'text-amber-100/95' : 'text-indigo-100'
+                  }`}
+                >
+                  {stats && stats.pendingAssignments > 0
+                    ? `Bạn còn ${stats.pendingAssignments} bài tập chưa nộp — hoàn thành ngay để lên hạng nhé!`
+                    : 'Tuyệt vời! Hãy kiểm tra bài tập mới và lời dặn của giáo viên.'}
+                </p>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black">
-                {isTet
-                  ? 'Khai Bút Đầu Xuân — Chúc Bạn Học Thật Giỏi!'
-                  : 'Chào mừng bạn quay lại học tập!'}
-              </h2>
-              <p
-                className={`text-xs sm:text-sm font-semibold ${
-                  isTet ? 'text-amber-100/95' : 'text-indigo-100'
-                }`}
-              >
-                {stats && stats.pendingAssignments > 0
-                  ? `Bạn còn ${stats.pendingAssignments} bài tập chưa nộp — hoàn thành ngay để lên hạng nhé!`
-                  : 'Tuyệt vời! Hãy kiểm tra bài tập mới và lời dặn của giáo viên.'}
-              </p>
             </div>
 
             {/* Thanh tiến độ bài tập ngay trên banner */}
