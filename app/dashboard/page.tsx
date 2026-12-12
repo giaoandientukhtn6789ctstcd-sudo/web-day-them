@@ -18,6 +18,13 @@ import {
 import { apiFetch, ApiError } from '@/utils/apiClient'
 import { StatCardSkeleton } from '@/components/ui/Skeleton'
 import { ErrorRetry } from '@/components/ui/ErrorRetry'
+import { useTheme } from '@/components/theme/ThemeProvider'
+import {
+  DaoBlossomIcon,
+  MaiBlossomIcon,
+  TetFireworkBurst,
+} from '@/components/tet/TetArtwork'
+import { LuckyEnvelopeWidget } from '@/components/tet/LuckyEnvelopeWidget'
 
 interface StudentOverviewData {
   user: {
@@ -46,6 +53,7 @@ export default function StudentDashboard() {
   const [errorMsg, setErrorMsg] = useState('')
   const [loggingOut, setLoggingOut] = useState(false)
   const router = useRouter()
+  const { isTet, greeting } = useTheme()
 
   const loadOverview = useCallback(async () => {
     setLoading(true)
@@ -103,8 +111,17 @@ export default function StudentDashboard() {
         {/* Header gọn gàng hiển thị tức thì */}
         <header className="study-card p-4 sm:p-5 flex flex-wrap justify-between items-center gap-3">
           <div className="flex items-center gap-3">
-            <div className="h-12 w-12 bg-indigo-100 border-b-4 border-indigo-200 text-indigo-700 rounded-2xl flex items-center justify-center font-black text-xl shrink-0">
+            <div
+              className={`relative h-12 w-12 border-b-4 rounded-2xl flex items-center justify-center font-black text-xl shrink-0 ${
+                isTet
+                  ? 'bg-gradient-to-br from-red-600 to-red-700 border-amber-500 text-amber-200'
+                  : 'bg-indigo-100 border-indigo-200 text-indigo-700'
+              }`}
+            >
               {data?.user?.full_name ? data.user.full_name.charAt(0).toUpperCase() : 'H'}
+              {isTet && (
+                <MaiBlossomIcon className="h-4 w-4 absolute -top-1.5 -right-1.5 drop-shadow-xs" />
+              )}
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
@@ -112,7 +129,13 @@ export default function StudentDashboard() {
                   {data?.user?.full_name || 'Góc Học Tập Của Bạn'}
                 </h1>
                 {data?.user?.student_code && (
-                  <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                  <span
+                    className={`text-xs font-extrabold px-2.5 py-0.5 rounded-full border ${
+                      isTet
+                        ? 'bg-amber-50 text-red-700 border-amber-300'
+                        : 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                    }`}
+                  >
                     {data.user.student_code}
                   </span>
                 )}
@@ -131,7 +154,7 @@ export default function StudentDashboard() {
               className="btn-3d btn-3d-white relative p-2.5"
               title="Thông báo & Dặn dò"
             >
-              <Bell className="h-5 w-5 text-indigo-600" />
+              <Bell className={`h-5 w-5 ${isTet ? 'text-red-600' : 'text-indigo-600'}`} />
               {stats && stats.unreadNotifications > 0 && (
                 <span className="absolute -top-1.5 -right-1.5 bg-rose-500 text-white text-[10px] font-black h-5 min-w-5 px-1 rounded-full flex items-center justify-center shadow">
                   {stats.unreadNotifications}
@@ -151,18 +174,47 @@ export default function StudentDashboard() {
           </div>
         </header>
 
-        {/* Banner tiến độ gọn gàng */}
-        <section className="bg-gradient-to-r from-indigo-600 via-violet-600 to-sky-500 border-b-4 border-indigo-800 p-5 sm:p-6 rounded-3xl text-white shadow-md">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        {/* Banner tiến độ gọn gàng — Biến hóa thành Banner Khai Bút Đầu Xuân khi bật Tết */}
+        <section
+          className={`relative overflow-hidden p-5 sm:p-6 rounded-3xl text-white shadow-md ${
+            isTet
+              ? 'tet-royal-banner'
+              : 'bg-gradient-to-r from-indigo-600 via-violet-600 to-sky-500 border-b-4 border-indigo-800'
+          }`}
+        >
+          {isTet && (
+            <>
+              <TetFireworkBurst className="pointer-events-none absolute -top-3 right-1/3 w-20 h-20 opacity-30 tet-firework-twinkle hidden md:block" />
+              <TetFireworkBurst className="pointer-events-none absolute -bottom-4 -left-3 w-20 h-20 opacity-25 tet-firework-twinkle" />
+            </>
+          )}
+
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
             <div className="space-y-1">
               <div className="inline-flex items-center gap-1.5 text-xs font-extrabold bg-white/20 px-3 py-1 rounded-full">
-                <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-                <span>Học chắc từ đầu • Tiến bộ mỗi ngày</span>
+                {isTet ? (
+                  <>
+                    <MaiBlossomIcon className="h-3.5 w-3.5 shrink-0" />
+                    <span className="text-amber-100">{greeting}</span>
+                    <DaoBlossomIcon className="h-3.5 w-3.5 shrink-0" />
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+                    <span>Học chắc từ đầu • Tiến bộ mỗi ngày</span>
+                  </>
+                )}
               </div>
               <h2 className="text-xl sm:text-2xl font-black">
-                Chào mừng bạn quay lại học tập!
+                {isTet
+                  ? 'Khai Bút Đầu Xuân — Chúc Bạn Học Thật Giỏi!'
+                  : 'Chào mừng bạn quay lại học tập!'}
               </h2>
-              <p className="text-xs sm:text-sm text-indigo-100 font-semibold">
+              <p
+                className={`text-xs sm:text-sm font-semibold ${
+                  isTet ? 'text-amber-100/95' : 'text-indigo-100'
+                }`}
+              >
                 {stats && stats.pendingAssignments > 0
                   ? `Bạn còn ${stats.pendingAssignments} bài tập chưa nộp — hoàn thành ngay để lên hạng nhé!`
                   : 'Tuyệt vời! Hãy kiểm tra bài tập mới và lời dặn của giáo viên.'}
@@ -170,18 +222,22 @@ export default function StudentDashboard() {
             </div>
 
             {/* Thanh tiến độ bài tập ngay trên banner */}
-            <div className="bg-white/15 backdrop-blur-xs rounded-2xl p-3.5 min-w-[230px] space-y-2 border border-white/20">
+            <div className="bg-white/15 backdrop-blur-xs rounded-2xl p-3.5 min-w-[230px] space-y-2 border border-white/25">
               <div className="flex justify-between items-center text-xs font-extrabold">
-                <span>Tiến độ bài tập</span>
+                <span>{isTet ? 'Tiến độ Khai Xuân' : 'Tiến độ bài tập'}</span>
                 <span className="text-amber-200">{loading ? '...' : `${progressPercent}%`}</span>
               </div>
               <div className="h-3 bg-black/20 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-amber-300 to-emerald-300 rounded-full transition-all duration-500"
+                  className={`h-full rounded-full transition-all duration-500 ${
+                    isTet
+                      ? 'bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400'
+                      : 'bg-gradient-to-r from-amber-300 to-emerald-300'
+                  }`}
                   style={{ width: `${loading ? 15 : progressPercent}%` }}
                 />
               </div>
-              <p className="text-[11px] font-bold text-indigo-100">
+              <p className={`text-[11px] font-bold ${isTet ? 'text-amber-100' : 'text-indigo-100'}`}>
                 {loading
                   ? 'Đang đồng bộ tiến độ...'
                   : `${stats?.submittedAssignments ?? 0} / ${stats?.totalAssignments ?? 0} bài đã nộp`}
@@ -189,6 +245,9 @@ export default function StudentDashboard() {
             </div>
           </div>
         </section>
+
+        {/* Mini-game Bao Lì Xì Hái Lộc Đầu Xuân (0 gọi Database, chỉ hiện khi bật Tết) */}
+        {isTet && <LuckyEnvelopeWidget studentName={data?.user?.full_name} />}
 
         {/* 4 thẻ thống kê nhanh (Skeleton mượt mà / ErrorRetry) */}
         {errorMsg ? (

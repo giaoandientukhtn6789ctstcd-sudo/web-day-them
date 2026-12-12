@@ -21,6 +21,8 @@ import {
 import { apiFetch, ApiError } from '@/utils/apiClient'
 import { StatCardSkeleton } from '@/components/ui/Skeleton'
 import { ErrorRetry } from '@/components/ui/ErrorRetry'
+import { useTheme } from '@/components/theme/ThemeProvider'
+import { MaiBlossomIcon } from '@/components/tet/TetArtwork'
 
 interface AdminOverviewData {
   user: {
@@ -46,6 +48,7 @@ export default function AdminDashboard() {
   const [errorMsg, setErrorMsg] = useState('')
   const [loggingOut, setLoggingOut] = useState(false)
   const router = useRouter()
+  const { isTet } = useTheme()
 
   const loadOverview = useCallback(async () => {
     setLoading(true)
@@ -99,14 +102,27 @@ export default function AdminDashboard() {
         {/* Header hiển thị tức thì */}
         <header className="study-card p-4 sm:p-5 flex flex-wrap justify-between items-center gap-3">
           <div className="flex items-center gap-3">
-            <div className="h-12 w-12 bg-indigo-100 border-b-4 border-indigo-200 text-indigo-700 rounded-2xl flex items-center justify-center shrink-0">
+            <div
+              className={`relative h-12 w-12 border-b-4 rounded-2xl flex items-center justify-center shrink-0 ${
+                isTet
+                  ? 'bg-gradient-to-br from-red-600 to-red-700 border-amber-500 text-amber-200'
+                  : 'bg-indigo-100 border-indigo-200 text-indigo-700'
+              }`}
+            >
               <Shield className="h-6 w-6" />
+              {isTet && (
+                <MaiBlossomIcon className="h-4 w-4 absolute -top-1.5 -right-1.5 drop-shadow-xs" />
+              )}
             </div>
             <div>
               <h1 className="text-lg sm:text-xl font-black text-slate-900">
                 {adminUser?.full_name || 'Trung tâm Quản trị'}
               </h1>
-              <p className="text-xs text-indigo-600 font-extrabold">
+              <p
+                className={`text-xs font-extrabold ${
+                  isTet ? 'text-red-700' : 'text-indigo-600'
+                }`}
+              >
                 {adminUser
                   ? isMainAdmin
                     ? 'QUYỀN HẠN: ADMIN CHÍNH (TOÀN QUYỀN)'
@@ -486,7 +502,7 @@ export default function AdminDashboard() {
                 <ChevronRight className="h-4 w-4 text-slate-400" />
               </h3>
               <p className="text-xs text-slate-500 font-semibold mt-1">
-                Bật/tắt công khai bảng xếp hạng và làm sạch dữ liệu năm học mới.
+                Bật/tắt giao diện Tết, công khai bảng xếp hạng và làm sạch dữ liệu năm học mới.
               </p>
             </div>
           </div>

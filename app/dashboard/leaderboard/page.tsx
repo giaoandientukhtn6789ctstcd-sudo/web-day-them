@@ -6,6 +6,8 @@ import { ArrowLeft, Trophy, Award, Crown, Sparkles } from 'lucide-react'
 import { apiFetch, ApiError } from '@/utils/apiClient'
 import { ListCardSkeleton } from '@/components/ui/Skeleton'
 import { ErrorRetry } from '@/components/ui/ErrorRetry'
+import { useTheme } from '@/components/theme/ThemeProvider'
+import { DaoBlossomIcon, MaiBlossomIcon } from '@/components/tet/TetArtwork'
 
 interface RankItem {
   id: string
@@ -30,6 +32,7 @@ export default function LeaderboardPage() {
   const [loading, setLoading] = useState(true)
   const [errorMsg, setErrorMsg] = useState('')
   const router = useRouter()
+  const { isTet } = useTheme()
 
   const loadLeaderboard = useCallback(async () => {
     setLoading(true)
@@ -89,8 +92,18 @@ export default function LeaderboardPage() {
             <span>Quay lại</span>
           </button>
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 flex items-center gap-2">
-            <Trophy className="h-6 w-6 text-amber-500" />
-            <span>Bảng Vàng Thi Đua</span>
+            {isTet ? (
+              <>
+                <MaiBlossomIcon className="h-6 w-6" />
+                <span className="text-red-700">Bảng Vàng Trạng Nguyên</span>
+                <DaoBlossomIcon className="h-6 w-6" />
+              </>
+            ) : (
+              <>
+                <Trophy className="h-6 w-6 text-amber-500" />
+                <span>Bảng Vàng Thi Đua</span>
+              </>
+            )}
           </h1>
         </div>
 
@@ -100,37 +113,81 @@ export default function LeaderboardPage() {
           </div>
         )}
 
-        {/* Bục vinh danh Top 3 dễ thương */}
+        {/* Bục vinh danh Top 3 dễ thương — Nâng cấp thành Trạng Nguyên / Bảng Nhãn / Thám Hoa dịp Tết */}
         {!loading && !errorMsg && (isPublic || userRole !== 'student') && top3.length > 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             {top3.map((st, idx) => {
-              const styles =
-                idx === 0
-                  ? 'border-amber-300 bg-gradient-to-b from-amber-50 to-white'
+              const tetTitles = ['Trạng Nguyên', 'Bảng Nhãn', 'Thám Hoa']
+              const styles = isTet
+                ? idx === 0
+                  ? 'tet-royal-banner text-white'
                   : idx === 1
-                  ? 'border-slate-300 bg-gradient-to-b from-slate-50 to-white'
-                  : 'border-orange-300 bg-gradient-to-b from-orange-50 to-white'
+                  ? 'tet-royal-card'
+                  : 'study-card border-rose-300 bg-gradient-to-b from-rose-50/70 to-white'
+                : idx === 0
+                ? 'study-card border-amber-300 bg-gradient-to-b from-amber-50 to-white'
+                : idx === 1
+                ? 'study-card border-slate-300 bg-gradient-to-b from-slate-50 to-white'
+                : 'study-card border-orange-300 bg-gradient-to-b from-orange-50 to-white'
+
               const badgeColor =
                 idx === 0
-                  ? 'bg-amber-400 text-amber-950'
+                  ? 'bg-amber-300 text-red-900'
                   : idx === 1
-                  ? 'bg-slate-300 text-slate-800'
+                  ? isTet
+                    ? 'bg-red-600 text-amber-100'
+                    : 'bg-slate-300 text-slate-800'
                   : 'bg-orange-400 text-white'
 
+              const isFirstTet = isTet && idx === 0
+
               return (
-                <div key={st.id} className={`study-card ${styles} p-4 text-center space-y-2`}>
+                <div key={st.id} className={`${styles} rounded-3xl p-4 text-center space-y-2`}>
                   <div
                     className={`inline-flex h-11 w-11 rounded-2xl items-center justify-center font-black text-base mx-auto shadow-xs ${badgeColor}`}
                   >
                     {idx === 0 ? <Crown className="h-6 w-6" /> : `#${idx + 1}`}
                   </div>
+                  {isTet && (
+                    <span
+                      className={`inline-block text-[11px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
+                        isFirstTet
+                          ? 'bg-amber-300/25 text-amber-200 border border-amber-300/50'
+                          : 'bg-amber-100 text-red-700'
+                      }`}
+                    >
+                      {tetTitles[idx]}
+                    </span>
+                  )}
                   <div>
-                    <p className="font-black text-slate-900 text-sm sm:text-base truncate">
+                    <p
+                      className={`font-black text-sm sm:text-base truncate ${
+                        isFirstTet ? 'text-white' : 'text-slate-900'
+                      }`}
+                    >
                       {st.full_name}
                     </p>
-                    <p className="text-xs font-bold text-indigo-600">{st.student_code}</p>
+                    <p
+                      className={`text-xs font-bold ${
+                        isFirstTet
+                          ? 'text-amber-200'
+                          : isTet
+                          ? 'text-red-600'
+                          : 'text-indigo-600'
+                      }`}
+                    >
+                      {st.student_code}
+                    </p>
                   </div>
-                  <div className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-black">
+                  <div
+                    className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-black ${
+                      isFirstTet
+                        ? 'bg-amber-300 text-red-900'
+                        : isTet
+                        ? 'bg-amber-100 text-red-800'
+                        : 'bg-indigo-50 text-indigo-700'
+                    }`}
+                  >
                     <Sparkles className="h-3.5 w-3.5 text-amber-500" />
                     <span>{st.completedCount} bài đã nộp</span>
                   </div>
