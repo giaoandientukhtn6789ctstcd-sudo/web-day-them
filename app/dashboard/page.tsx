@@ -22,7 +22,9 @@ import { useTheme } from '@/components/theme/ThemeProvider'
 import {
   DaoBlossomIcon,
   MaiBlossomIcon,
+  TetFirecrackerString,
   TetFireworkBurst,
+  TetLantern,
 } from '@/components/tet/TetArtwork'
 import { LuckyEnvelopeWidget } from '@/components/tet/LuckyEnvelopeWidget'
 
@@ -53,7 +55,7 @@ export default function StudentDashboard() {
   const [errorMsg, setErrorMsg] = useState('')
   const [loggingOut, setLoggingOut] = useState(false)
   const router = useRouter()
-  const { isTet, greeting } = useTheme()
+  const { isTet, greeting, effectsEnabled } = useTheme()
 
   const loadOverview = useCallback(async () => {
     setLoading(true)
@@ -184,8 +186,32 @@ export default function StudentDashboard() {
         >
           {isTet && (
             <>
-              <TetFireworkBurst className="pointer-events-none absolute -top-3 right-1/3 w-20 h-20 opacity-30 tet-firework-twinkle hidden md:block" />
-              <TetFireworkBurst className="pointer-events-none absolute -bottom-4 -left-3 w-20 h-20 opacity-25 tet-firework-twinkle" />
+              <TetFireworkBurst
+                palette="gold"
+                className={`pointer-events-none absolute -top-3 right-[34%] w-24 h-24 opacity-45 hidden md:block ${
+                  effectsEnabled ? 'tet-firework-twinkle' : ''
+                }`}
+              />
+              <TetFireworkBurst
+                palette="peach"
+                className={`pointer-events-none absolute -bottom-5 -left-4 w-24 h-24 opacity-35 ${
+                  effectsEnabled ? 'tet-firework-twinkle' : ''
+                }`}
+              />
+              <div
+                className={`pointer-events-none hidden lg:block absolute -top-2 right-[31%] opacity-90 ${
+                  effectsEnabled ? 'tet-lantern-sway' : ''
+                }`}
+                aria-hidden="true"
+              >
+                <TetLantern className="w-11 h-18" label="Xuân" animated={effectsEnabled} />
+              </div>
+              <div
+                className="pointer-events-none hidden xl:block absolute -top-1 right-[24%] opacity-85"
+                aria-hidden="true"
+              >
+                <TetFirecrackerString className="w-10 h-26" label="Lộc" animated={effectsEnabled} />
+              </div>
             </>
           )}
 

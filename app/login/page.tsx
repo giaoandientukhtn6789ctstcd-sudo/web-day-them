@@ -11,8 +11,11 @@ import {
   DaoBranchSvg,
   MaiBlossomIcon,
   MaiBranchSvg,
+  TetFairyLights,
+  TetFirecrackerString,
   TetLantern,
 } from '@/components/tet/TetArtwork'
+import { TetFireworkShow } from '@/components/tet/TetFireworkShow'
 
 interface LoginResponse {
   user: {
@@ -35,7 +38,7 @@ export default function LoginPage() {
   const [errorMsg, setErrorMsg] = useState('')
 
   const router = useRouter()
-  const { isTet } = useTheme()
+  const { isTet, effectsEnabled } = useTheme()
 
   const handleModeSwitch = (mode: 'student' | 'staff') => {
     setLoginMode(mode)
@@ -82,20 +85,40 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Đèn lồng 2 bên cho trang Đăng nhập khi bật Tết */}
+      {/* Đèn lồng phát sáng, dây pháo nổ & pháo hoa khi bật Tết */}
       {isTet && (
         <>
+          <div className="pointer-events-none fixed top-0 left-0 right-0 z-10">
+            <TetFairyLights animated={effectsEnabled} />
+          </div>
+          <TetFireworkShow enabled={effectsEnabled} compact />
           <div
-            className="pointer-events-none hidden sm:block fixed top-0 left-5 z-10 tet-lantern-sway"
+            className={`pointer-events-none hidden sm:block fixed top-1 left-4 z-10 ${
+              effectsEnabled ? 'tet-lantern-sway' : ''
+            }`}
             aria-hidden="true"
           >
-            <TetLantern className="w-12 h-22" label="Xuân" />
+            <TetLantern className="w-15 h-24" label="Xuân" animated={effectsEnabled} />
           </div>
           <div
-            className="pointer-events-none hidden sm:block fixed top-0 right-5 z-10 tet-lantern-sway-alt"
+            className={`pointer-events-none hidden sm:block fixed top-1 right-4 z-10 ${
+              effectsEnabled ? 'tet-lantern-sway-alt' : ''
+            }`}
             aria-hidden="true"
           >
-            <TetLantern className="w-12 h-22" label="Lộc" />
+            <TetLantern className="w-15 h-24" label="Lộc" animated={effectsEnabled} />
+          </div>
+          <div
+            className="pointer-events-none hidden md:block fixed top-28 left-5 z-10"
+            aria-hidden="true"
+          >
+            <TetFirecrackerString className="w-12 h-34" label="Tết" animated={effectsEnabled} />
+          </div>
+          <div
+            className="pointer-events-none hidden md:block fixed top-28 right-5 z-10"
+            aria-hidden="true"
+          >
+            <TetFirecrackerString className="w-12 h-34" label="Phúc" animated={effectsEnabled} />
           </div>
         </>
       )}

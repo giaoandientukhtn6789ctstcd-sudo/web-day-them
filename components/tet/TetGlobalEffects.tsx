@@ -134,22 +134,26 @@ export function TetGlobalEffects() {
         </div>
       )}
 
-      {/* Nút nhỏ kín đáo cho phép học sinh tự tắt/bật hiệu ứng hoa rơi khi làm bài tập */}
+      {/* Nút nhỏ kín đáo cho phép học sinh tự tắt/bật toàn bộ hiệu ứng Tết khi cần tập trung làm bài */}
       <button
         type="button"
         onClick={toggleEffects}
-        title={effectsEnabled ? 'Tạm tắt hoa rơi để tập trung làm bài' : 'Bật lại hiệu ứng hoa xuân rơi'}
+        title={
+          effectsEnabled
+            ? 'Tạm tắt hoa rơi, pháo hoa & đèn nhấp nháy để tập trung làm bài'
+            : 'Bật lại hiệu ứng Tết lung linh'
+        }
         className="fixed bottom-3 right-3 z-40 inline-flex items-center gap-1.5 rounded-full bg-white/90 hover:bg-amber-50 backdrop-blur-xs border-2 border-amber-300/90 text-red-800 px-3 py-1.5 text-[11px] font-extrabold shadow-md transition cursor-pointer"
       >
         {effectsEnabled ? (
           <>
             <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-            <span className="hidden sm:inline">Hoa xuân: Bật</span>
+            <span className="hidden sm:inline">Hiệu ứng Tết: Bật</span>
           </>
         ) : (
           <>
             <EyeOff className="h-3.5 w-3.5 text-slate-400" />
-            <span className="hidden sm:inline text-slate-500">Hoa xuân: Tắt</span>
+            <span className="hidden sm:inline text-slate-500">Hiệu ứng Tết: Tắt</span>
           </>
         )}
       </button>
