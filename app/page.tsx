@@ -274,17 +274,16 @@ export default function HomePage() {
                 }`}
               />
 
-              {/* Bé Lân Chibi múa vui dành riêng cho màn hình điện thoại (nằm gọn trên tiêu đề) */}
-              <div className="sm:hidden flex justify-center -mb-2 relative z-10">
+              {/* Bé Lân Chibi Tài Lộc múa vui ở vị trí trung tâm, cân đối giữa Cành Mai & Cành Đào */}
+              <div className="flex justify-center -mb-1 relative z-20">
                 <TetCuteLion
-                  variant="red"
                   animated={effectsEnabled}
-                  className="w-20 h-20"
+                  className="w-24 h-24 sm:w-28 sm:h-28"
                   onCheer={triggerFireworks}
                 />
               </div>
 
-              <p className="font-tet-script text-xl sm:text-2xl text-red-600 font-bold tracking-wide relative z-10 pt-1">
+              <p className="font-tet-script text-xl sm:text-2xl text-red-600 font-bold tracking-wide relative z-10">
                 Khai Bút Đầu Xuân — Vạn Sự Hanh Thông
               </p>
             </>
@@ -298,53 +297,27 @@ export default function HomePage() {
             </div>
           )}
 
-          {/* Cặp Song Lân Chibi Đỏ - Vàng múa đối xứng 2 bên trên máy tính / tablet */}
-          <div className="relative z-10 flex items-center justify-center gap-2 sm:gap-5">
-            {isTet && (
-              <div className="hidden sm:flex shrink-0">
-                <TetCuteLion
-                  variant="red"
-                  animated={effectsEnabled}
-                  flip
-                  className="w-24 h-24 md:w-28 md:h-28"
-                  onCheer={triggerFireworks}
-                />
-              </div>
-            )}
+          <div className="relative z-10 space-y-3">
+            <h1
+              className={`text-2xl sm:text-4xl font-black tracking-tight uppercase bg-clip-text text-transparent animate-text-shimmer ${
+                isTet
+                  ? 'bg-gradient-to-r from-red-700 via-amber-500 to-red-700 drop-shadow-xs'
+                  : 'bg-gradient-to-r from-rose-600 via-orange-500 to-rose-600 pt-1'
+              }`}
+            >
+              LỚP HỌC THÊM THĂNG TIẾN
+            </h1>
 
-            <div className="space-y-3 min-w-0">
-              <h1
-                className={`text-2xl sm:text-4xl font-black tracking-tight uppercase bg-clip-text text-transparent animate-text-shimmer ${
-                  isTet
-                    ? 'bg-gradient-to-r from-red-700 via-amber-500 to-red-700 drop-shadow-xs'
-                    : 'bg-gradient-to-r from-rose-600 via-orange-500 to-rose-600 pt-1'
-                }`}
-              >
-                LỚP HỌC THÊM THĂNG TIẾN
-              </h1>
-
-              <div
-                className={`relative overflow-hidden shine-overlay inline-flex items-center gap-2 px-5 py-2.5 font-black text-base sm:text-xl rounded-2xl uppercase tracking-wide shadow-md ${
-                  isTet
-                    ? 'bg-gradient-to-r from-red-700 via-red-600 to-rose-600 border-2 border-amber-300 border-b-4 border-b-amber-500 text-amber-100'
-                    : 'bg-indigo-600 border-b-4 border-indigo-800 text-white'
-                }`}
-              >
-                <BookOpen className="h-5 w-5 shrink-0 text-amber-200" />
-                <span>Nhận dạy kèm Toán – KHTN – Anh</span>
-              </div>
+            <div
+              className={`relative overflow-hidden shine-overlay inline-flex items-center gap-2 px-5 py-2.5 font-black text-base sm:text-xl rounded-2xl uppercase tracking-wide shadow-md ${
+                isTet
+                  ? 'bg-gradient-to-r from-red-700 via-red-600 to-rose-600 border-2 border-amber-300 border-b-4 border-b-amber-500 text-amber-100'
+                  : 'bg-indigo-600 border-b-4 border-indigo-800 text-white'
+              }`}
+            >
+              <BookOpen className="h-5 w-5 shrink-0 text-amber-200" />
+              <span>Nhận dạy kèm Toán – KHTN – Anh</span>
             </div>
-
-            {isTet && (
-              <div className="hidden sm:flex shrink-0">
-                <TetCuteLion
-                  variant="gold"
-                  animated={effectsEnabled}
-                  className="w-24 h-24 md:w-28 md:h-28"
-                  onCheer={triggerFireworks}
-                />
-              </div>
-            )}
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-0.5 relative z-10">

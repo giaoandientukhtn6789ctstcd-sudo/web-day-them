@@ -220,12 +220,7 @@ export default function StudentDashboard() {
             <div className="flex items-center gap-3.5">
               {isTet && (
                 <div className="hidden sm:flex shrink-0">
-                  <TetCuteLion
-                    variant="gold"
-                    animated={effectsEnabled}
-                    flip
-                    className="w-20 h-20"
-                  />
+                  <TetCuteLion animated={effectsEnabled} className="w-22 h-22" />
                 </div>
               )}
               <div className="space-y-1">

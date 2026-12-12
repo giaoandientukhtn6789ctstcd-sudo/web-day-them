@@ -159,11 +159,7 @@ export default function LoginPage() {
           <div className="text-center space-y-1.5 relative z-10">
             {isTet ? (
               <div className="flex justify-center -mb-1">
-                <TetCuteLion
-                  variant={loginMode === 'student' ? 'red' : 'gold'}
-                  animated={effectsEnabled}
-                  className="w-20 h-20"
-                />
+                <TetCuteLion animated={effectsEnabled} className="w-24 h-24" />
               </div>
             ) : (
               <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl border-b-4 bg-indigo-100 text-indigo-600 border-indigo-200">
