@@ -1,21 +1,6 @@
 import type { Metadata } from 'next'
-import { Dancing_Script, Nunito } from 'next/font/google'
 import './globals.css'
 import { ThemeProvider } from '@/components/theme/ThemeProvider'
-
-const nunito = Nunito({
-  subsets: ['latin', 'vietnamese'],
-  weight: ['500', '700', '800', '900'],
-  display: 'swap',
-  variable: '--font-nunito',
-})
-
-const tetScript = Dancing_Script({
-  subsets: ['latin', 'vietnamese'],
-  weight: ['700'],
-  display: 'swap',
-  variable: '--font-tet-script',
-})
 
 export const metadata: Metadata = {
   title: {
@@ -30,15 +15,24 @@ export const metadata: Metadata = {
 
 const THEME_INIT_SCRIPT = `(function(){try{var raw=localStorage.getItem('tt_ui_theme_v1');if(raw){var p=JSON.parse(raw);if(p&&(p.theme==='default'||p.theme==='tet')){document.documentElement.dataset.theme=p.theme;return;}}document.documentElement.dataset.theme='tet';}catch(e){document.documentElement.dataset.theme='tet';}})();`
 
-export default function RootLayout({ children }: LayoutProps<'/'>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="vi"
-      data-theme="tet"
-      suppressHydrationWarning
-      className={`${nunito.variable} ${tetScript.variable} h-full antialiased`}
-    >
+    <html lang="vi" data-theme="tet" suppressHydrationWarning className="h-full antialiased">
       <head>
+        <link
+          rel="preload"
+          href="/fonts/nunito-vietnamese.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          href="/fonts/nunito-latin.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col font-sans bg-study-dots text-slate-800 selection:bg-amber-200 selection:text-red-900">
